@@ -25,8 +25,10 @@ frameworks, no CDN fonts, no build step.
 
 ## 3. Module map — what one theme replaced
 
-15 feature modules under `mironebd/inc/`; plugin identities confirmed where
-docs say so, otherwise marked *owner-stated*:
+16 feature files under `mironebd/inc/` mapped below (18 files total —
+`woocommerce.php` WC glue + `template-functions.php` helpers excluded);
+plugin identities confirmed where docs say so, otherwise marked
+*owner-stated*:
 
 | Module | LOC | Function (replaced) |
 |--------|-----|---------------------|

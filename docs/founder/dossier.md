@@ -64,16 +64,18 @@ Measured, not claimed:
 
 - **224 days ≈ 7.4 months** of continuous building: first commit
   `535e6817` (2026-05-19) → present; **3,650 commits** on `main`
-- **MirOne AI today** is a 17-route / 181-service / 13-task-module
-  production SaaS with a full admin **Feature Control** layer — four
-  merchant plans, a published permission matrix, and a dual-layer quota
-  system (plan limits plus a BDT credit wallet) over every metered action
+- **MirOne AI today** is a 17-route-file / 181-service-file /
+  13-task-file production SaaS with a full admin **Feature Control**
+  layer — four merchant plans, a published permission matrix, and a
+  dual-layer quota system (plan limits plus a BDT credit wallet) over
+  every metered action
 - **MirOne runs in production** today — 4 supervised processes (app +
   scheduler + two worker lanes), health checks green, deployed from
   `origin/main` (verified live 2026-12-29)
 - **323 archived change plans** — every meaningful change ran through an
   evidence-pack → owner-proceed → verify pipeline
-- **909 Devin sessions** in ~75 days on this one project (Oct 15 → Dec 29)
+- **849 Devin sessions** on the MirOne repo alone in ~75 days (910 across
+  all workspaces, Oct 15 → Dec 29)
 - The governance plane he built now **logs its own verdicts**: in its first
   ~48 hours of machine logging it recorded 45 gate events — 29 blocks,
   16 owner-approve asks — across the two repos where it runs

@@ -9,10 +9,10 @@
 
 | Claim | Measurement | Source |
 |-------|-------------|--------|
-| Codebase size | `app/routes/` = **17 modules**; `app/services/` = **181 modules**; `app/tasks/` = **13 modules** (handoff earlier said 18/182/14 — recount on `origin/main` gives these; use fresh numbers) | `find app/…` |
+| Codebase size | `app/routes/` = **17 files**; `app/services/` = **181 files**; `app/tasks/` = **13 files** (11 task modules + `__init__.py` + `worker_context.py`; handoff's 18/182/14 superseded by recount on `origin/main`) | `find app/…` |
 | History | **3,650 commits** on `main`; first commit `535e6817` (2026-05-19, "MirOne AI SaaS Core Complete") → 2026-12-29 = **224 days ≈ 7.4 months** | `git log` |
-| Governed sessions | **909 Devin sessions** total; **849** on `E:\Project-1` (first ≈2026-10-15, ~75 days) | `sessions.db` |
-| Change discipline | **323 archived plan anchors** (`docs/changes/_archive/*plan*.md`); 26 active/closed anchors in `docs/changes/` | `ls` count |
+| Governed sessions | **910 Devin sessions** total; **849** on `E:\Project-1` (first ≈2026-10-15, ~75 days); 31 on the theme repo | `sessions.db` |
+| Change discipline | **323 archived plan anchors** (`docs/changes/_archive/*plan*.md`); **24** active/closed anchors in `docs/changes/` (26 `.md` files − README − template) | `ls` count |
 | Production | 4 supervised processes (gunicorn app + celery-beat + worker-fast + worker-heavy-ai); `/health` green; deployed SHA `a620d0f` on `origin/main`, post-deploy smoke all-OK 2026-12-28 | **owner-captured** allowlisted terminal 2026-12-29 |
 | Rules corpus | `docs/ops/` = **3,940 lines** across 10 registers (risk 750, advisor-truth 1,047, front-truth 673, omniads-truth 297, wiring-gap 465, eval 54, others) | `wc -l` |
 
