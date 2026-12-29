@@ -1,0 +1,4 @@
+{
+  "command": "git commit -m \"docs(hooks): note on `>` handling in .cursor/hooks\"",
+  "cwd": "E:\\example-app\\.matrix-void"
+}

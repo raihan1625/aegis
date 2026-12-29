@@ -1,0 +1,44 @@
+---
+description: Enterprise change pipeline — owner confirm before Local implementation
+alwaysApply: true
+---
+
+# Aegis Enterprise Change
+
+Full playbook: `docs/enterprise-change-workflow.md`.
+
+## Before meaningful Local work
+
+`.cursor/rules/` is the execution source. `.agent.md` only points here and at the playbook.
+
+1. **Change packet** — `docs/evidence-pack-template.md`. Class **S** outside an elevated domain uses the short block. Every other change uses the full block (change ID, owner, approver, risk class, invariants, acceptance, verification artifact, rollback trigger, exception expiry). Seats: `docs/domain-ownership.md`. Live analysis, owner paste, or agent-filled after `check` / `pack` / `dekho`. See `aegis-short-command.mdc`.
+2. **Checklist** — regression blast radius, invariants (Feature Control, Celery queues, Redis dedupe/locks, Socket.IO polling-only, DB session safety, payment idempotency), no merchant hardcode.
+3. **Owner confirm** — wait for **proceed** / `kor` / `ha` (one phase). Elevated domains need a named approver on the packet before code, even for a one-file diff: payment, auth, migration, Celery name/queue/retry, Feature Control, security, `scripts/redeploy.sh`. Incident names (historical merchants) are tests/fixture-only — not `app/` conditionals. Ops docs use neutral scenario labels; generic AI prompt examples may keep synthetic names.
+
+## Local finish discipline (all tasks)
+
+Every Local session: **bootstrap** and **task routing** in `aegis-short-command.mdc`. Before **commit** or **push**: same file § **Pre-commit and pre-push gate** — no exceptions for “small” fixes.
+
+## System posture duty (COO)
+
+- The injected `[AEGIS SESSION CONTEXT]` block is **ground truth of the system's stand** — active anchors, owner actions, follow-up backlogs, unpushed commits, UNLOCK state. When a listed backlog **trigger fires** during your work, say so and propose the UNLOCK window; do not silently carry past it.
+- Injected context (session signals, summaries, cross-agent reports) is a **hint, not truth** — settle versioned claims (deployed SHA, test counts, phase status) against live measurement (`git log`, `git merge-base`, pytest) before stating them. Learned 2026-12-27: a stale injected `a43aedfd` HEAD produced a false "deploy pending" claim; `git merge-base --is-ancestor` showed it was 20 commits behind tip `99d1ee96`.
+- **Write-back:** before handoff/commit, persist learned system-state (leaks, patterns, new backlog items, trigger hits) into the anchor or `docs/ops/agent-ops-risk-register.md` — chat is not the system store.
+
+## Multi-phase implementation (Local)
+
+- Split work into **P1 → P2 → P3** (or owner-defined); **never implement two phases in one Agent pass** unless the owner names both in one explicit proceed line.
+- **Plan anchor:** class **M+**, **L/XL**, or **≥2 phases** → `docs/changes/<Change-ID>-plan.md` before first code `proceed`; update after each phase (`docs/changes/README.md`).
+- **Phase ship:** commit each phase; push per anchor **Push policy** (M: default per phase; L/XL: default final only).
+- **New chat:** read anchor → packet → NEXT CHAT; lean discovery with **break-glass** for elevated/shared/blast radius (`aegis-short-command.mdc`).
+- Handoff: full template including **Not run yet**, **Decisions**, **Open risks**, plan anchor path.
+- **Plan complete:** anchor acceptance checklist done, full verify green, all work on `origin/main` (or per deferred-push plan), **`APPROVED_SHA=<full SHA>`** (+ matrix **Publish Live** if limits changed).
+
+## Ship
+
+Local → `git push origin main` → Live `APPROVED_SHA=<full commit SHA on origin/main> bash scripts/redeploy.sh` only. A backup override needs non-empty `DEPLOY_EXCEPTION_REASON` and a future `DEPLOY_EXCEPTION_UNTIL` (UTC ISO-8601). Matrix/limit changes require Admin **Publish Live**, not deploy alone.
+
+## Paths
+
+- Live `/var/www/example-app`: no tracked writes; see `aegis-agent-security.mdc` and `docs/cursorrules-live-ops.md`. PM2 only as `example-app` — a root-shell `pm2` can start a second process copy.
+- Local `E:\example-app`: implement, test on `example_app_local`, migrate here.

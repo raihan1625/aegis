@@ -1,0 +1,83 @@
+---
+description: Merchant language core — BN = existing Banglish pattern, EN = total English on migrated surfaces; toggle contract and EN sweep protocol
+globs: templates/**, app/services/app_i18n.py, app/services/landing_service.py, static/js/app-lang.js, static/js/landing.js
+alwaysApply: false
+---
+
+> **Worked example — reference deployment.** This file is the reference
+> deployment's rule preserved verbatim (its `app/…` globs, `mirone_*`
+> identifiers, and `docs/` references describe the upstream layout — they do
+> not exist in a consumer repo). It is curriculum for the pattern it encodes,
+> not installable policy: copy-adapt it into `.cursor/rules/` for your own
+> stack. Personal contact details were removed.
+
+# Merchant language core (EN/BN)
+
+Codified at CHG-20261101-lang-core. Sources: CHG-20261031-merchant-copy-polish
+(style decisions), CHG-20261031-merchant-shell-upgrade (i18n architecture).
+
+## The core
+
+- **BN mode = existing Banglish pattern — no change.** Mixed Banglish is the
+  product voice for BD merchants. Never "correct" it into pure Bengali, never
+  back-translate English product terms that already live in bn strings.
+- **EN mode = total English everywhere.** On any `ui.*`-migrated surface every
+  merchant-visible string must have an `en` entry in `APP_UI_STRINGS`
+  (`app/services/app_i18n.py`). `get_ui_strings` merges en over bn — a missing
+  en key silently leaks Bangla into English mode. Treat that as a bug, not a
+  fallback.
+- **New or edited strings on migrated surfaces go through `ui.*` only** —
+  bn value = the current Banglish text, en = the translation. No new hardcoded
+  Banglish on migrated pages (`base`, `navbar`, `dashboard`, `ai_messages`,
+  `whatsapp_inbox`, theme picker, base FC chrome).
+- Templates read `{{ ui.<key> | default('<bn>') }}`; JS reads `MIRONE_UI.*`
+  (`{{ (ui or {}) | tojson }}`); inline markup in strings uses `*_html` keys +
+  `|safe`; interpolated strings use `{n}`/`{days}`-style placeholders.
+
+## Copy style (carried over from merchant-copy-polish)
+
+- Plain Banglish hints — never `→ field_name` / raw DB or JSON keys in UI.
+- Meta/vendor real terms stay **English label + Bangla helper** so the label
+  matches what the merchant sees in Meta/courier UI: Access Token, Pixel ID,
+  Events Manager, Custom conversion, dataset, Purchase, OrderDelivered,
+  Custom audience, Steadfast/Pathao/RedX.
+- `RTO` → `রিটার্ন`. `SKU` → `প্রোডাক্ট কোড`. No dev jargon in
+  merchant-visible copy: `dedupe`, `payload`, `webhook`, `sync`, `PSID`,
+  `pipeline`, `Deploy`, `CAPI` outside the credential-label context.
+- Errors/toasts/confirm dialogs: Banglish, mostly Bengali.
+- Status/result enums (`deduped`, `sent`, `physical_store`…) are code keys —
+  display goes through `result_label`/label maps, never the raw enum.
+
+## Toggle contract
+
+- Shared `mirone_lang` cookie — `path=/`, `SameSite=Lax`, 1y max-age — written
+  identically by landing and app. `?lang=` query overrides the render once and
+  is persisted client-side for parity with the landing.
+- Resolution order (never change): `?lang=` → `mirone_lang` cookie →
+  `Accept-Language` → `bn` default. `detect_app_lang` delegates to
+  `detect_landing_lang` — one detection contract.
+- **SSR + reload**, not landing's live-swap — `setAppLang` in
+  `static/js/app-lang.js` writes cookie+localStorage and reloads.
+- `app-lang.js` also: self-heals a missing cookie from `localStorage` with a
+  one-shot reload guard, re-syncs `localStorage` drift to the rendered lang,
+  and restores scroll position after the switch reload.
+- Any `static/js/app-lang.js` change → bump `?v=` on the script tag in
+  `templates/base.html` (gate `check_static_asset_version_bump`); the pin is
+  asserted in `tests/test_app_i18n.py` — update it in the same phase.
+- Toggle lives in `templates/navbar.html` (mobile + desktop) — segmented
+  `বাং|EN`, `data-csp-click="setAppLang"`, `aria-pressed` by `app_lang`.
+  Standalone pages that skip `base.html`/`navbar.html` currently have no
+  toggle by design (owner decision, CHG-20261101-lang-core).
+
+## EN sweep protocol (future phases)
+
+Remaining unmigrated merchant templates (~18 — courier_healing,
+make_assistant, shop, train, studio, learn, learn_global, index,
+woo-dashboard, whatsapp_marketing, manage_stock, manage_comments,
+service_leads, library, notifications, checkout_success, ai_ads_control …)
+still render hardcoded Banglish in EN mode. That is known-deferred work, not a
+regression: migrate them onto `ui.*` phase-wise (one template group per
+phase), bn = existing text verbatim, en = new translation. Test-pinned
+literals (mirone_ai_labels, learn_catalog headings, contract strings like
+`Save keys`, `Permission Denied` substring pins) stay verbatim — check the
+pinning test before touching a string.

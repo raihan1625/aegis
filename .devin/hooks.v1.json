@@ -1,0 +1,151 @@
+{
+  "PreToolUse": [
+    {
+      "matcher": "^exec$",
+      "hooks": [
+        {
+          "type": "command",
+          "command": "python .cursor/hooks/devin_adapter.py shell",
+          "timeout": 15,
+          "fail_closed": true
+        }
+      ]
+    },
+    {
+      "matcher": "^(read|grep|notebook_read|find_file_by_name|code_search|mcp_read_resource)$",
+      "hooks": [
+        {
+          "type": "command",
+          "command": "python .cursor/hooks/devin_adapter.py read",
+          "timeout": 10,
+          "fail_closed": true
+        }
+      ]
+    },
+    {
+      "matcher": "^(write|edit|apply_patch|notebook_edit)$",
+      "hooks": [
+        {
+          "type": "command",
+          "command": "python .cursor/hooks/devin_adapter.py baseline_pre",
+          "timeout": 15,
+          "fail_closed": true
+        }
+      ]
+    },
+    {
+      "matcher": "^write_to_process$",
+      "hooks": [
+        {
+          "type": "command",
+          "command": "python .cursor/hooks/devin_adapter.py stdin_scan",
+          "timeout": 10,
+          "fail_closed": true
+        }
+      ]
+    },
+    {
+      "matcher": "^(run_subagent|mcp_call_tool)$",
+      "hooks": [
+        {
+          "type": "command",
+          "command": "python .cursor/hooks/devin_adapter.py scan",
+          "timeout": 10,
+          "fail_closed": true
+        }
+      ]
+    },
+    {
+      "matcher": "^(computer|browser_tab)$",
+      "hooks": [
+        {
+          "type": "command",
+          "command": "python .cursor/hooks/devin_adapter.py ungated_ask",
+          "timeout": 10
+        }
+      ]
+    }
+  ],
+  "PostToolUse": [
+    {
+      "matcher": "^(write|edit|apply_patch|notebook_edit)$",
+      "hooks": [
+        {
+          "type": "command",
+          "command": "python .cursor/hooks/devin_adapter.py baseline_after",
+          "timeout": 15
+        }
+      ]
+    },
+    {
+      "matcher": "",
+      "hooks": [
+        {
+          "type": "command",
+          "command": "python .cursor/hooks/devin_adapter.py scrub",
+          "timeout": 10
+        }
+      ]
+    }
+  ],
+  "SessionStart": [
+    {
+      "matcher": "",
+      "hooks": [
+        {
+          "type": "command",
+          "command": "python .cursor/hooks/devin_adapter.py session_context",
+          "timeout": 10
+        }
+      ]
+    }
+  ],
+  "PostCompaction": [
+    {
+      "matcher": "",
+      "hooks": [
+        {
+          "type": "command",
+          "command": "python .cursor/hooks/devin_adapter.py session_context",
+          "timeout": 10
+        }
+      ]
+    }
+  ],
+  "PostCompact": [
+    {
+      "matcher": "",
+      "hooks": [
+        {
+          "type": "command",
+          "command": "python .cursor/hooks/devin_adapter.py session_context",
+          "timeout": 10
+        }
+      ]
+    }
+  ],
+  "ContextInput": [
+    {
+      "matcher": "",
+      "hooks": [
+        {
+          "type": "command",
+          "command": "python .cursor/hooks/devin_adapter.py session_context",
+          "timeout": 10
+        }
+      ]
+    }
+  ],
+  "UserPromptSubmit": [
+    {
+      "matcher": "",
+      "hooks": [
+        {
+          "type": "command",
+          "command": "python .cursor/hooks/devin_adapter.py prompt",
+          "timeout": 10
+        }
+      ]
+    }
+  ]
+}

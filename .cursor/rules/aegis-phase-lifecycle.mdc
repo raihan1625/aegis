@@ -1,0 +1,132 @@
+---
+description: Multi-phase Local plan lifecycle
+alwaysApply: true
+---
+
+# Aegis phase lifecycle
+
+Continuation of `aegis-short-command.mdc` — phase scoping, handoff, close-out. Split for the 16KB injection cap (CHG-20261225): truncated sections never reach the model.
+
+## Multi-phase Local plans (no overlap)
+
+When the owner or plan lists **P1 / P2 / P3** (or similar) on **Local** `E:\example-app`:
+
+1. **One phase per Agent session** — implement only the phase named in **proceed** (e.g. `proceed local P2`); never start the next phase in the same chat unless the owner explicitly scopes it.
+2. **Phase boundaries (default map)** — P1: `.cursor/rules`, `docs/`, `.cursorrules` only · P2: `tests/` only · P3: `app/` comments/docstrings/strings (no behavior change) · P4+: owner-scoped. Never mix phase paths in one commit unless owner overrides.
+3. **Plan anchor (required)** — for **class M+**, **class L/XL**, or **≥2 implementation phases**: before first code `proceed`, create or update `docs/changes/<Change-ID>-plan.md` from `docs/changes/_template-plan.md`. Same **Change ID** as the Evidence Pack. Chat is not the store; the anchor is. Update **Plan progress** and **Not run yet** at every phase end.
+4. **Finish gate (per phase)** — run phase **Verify** (anchor → packet → proceed). Apply **Pre-commit and pre-push gate** above. **Commit** phase scope when proceed authorized that phase. **Push** per anchor **Push policy** (v2): **final-only is the default for every class** — phases commit locally, one `git push origin main` at plan complete. Per-phase/checkpoint push only on a trigger: **A** another pending anchor whose blast radius overlaps this plan's paths · **B** elevated domain (payment, auth, migration, Celery name/queue/retry, Feature Control, security, `scripts/redeploy.sh`) · **C** unpushed local stack older than ~2 days. Owner "no commit" / "no push" / "push per phase" wins. **Patch backup (v2):** under final-only, when a phase commit stays unpushed across sessions, drop `git format-patch origin/main -o <dir outside the tracked tree>` at phase end — near-free insurance for the local-only stack.
+5. **Handoff block (required)** — after phase complete, end the reply with a **position snapshot** plus copy-paste for a **new** Local chat. A handoff missing anchor link, SHA, verify, or **Not run yet** is invalid for multi-phase work.
+
+### Merged-phase sessions (learned CHG-20261213)
+
+When the owner explicitly scopes **≥2 phases in one session** (e.g. `proceed local P1+P2`), the one-phase-per-chat rule yields to that scope — but:
+
+- **Verify = the union** of every merged phase's verify commands **plus** `test_domain_boundary_policy`. A merged run that skips the boundary gate can land undeclared `PUBLIC_INTERFACE` seams (learned: variant-color-links).
+- Progress rows may combine (`P1+P2`), but each phase's invariants, elevated approver, and blast-radius scope still apply per phase.
+- Push-policy triggers apply to the merged unit as a whole.
+
+### Auto-chain (owner-scoped, Local-only)
+
+When the owner's proceed line contains `auto-chain`, the closing session may launch the next phase's session itself instead of ending with a paste-handoff. No `auto-chain` keyword → no chain; the agent never self-initiates.
+
+- **Contract:** `docs/changes/<Change-ID>-chain.json` — create at chain start and commit with the first chained phase commit (it is the owner-approval receipt); later mutations ride each phase's commit like the anchor. `max_launches` = `len(allowed_phases) − 1` — the last phase never spawns. `stop_before` must list every deferred elevated sub-item inside the allowed phases — implicit Touch-only scope is not enough. Schema:
+  ```json
+  {"plan_id":"<Change-ID>","approved_via":"<proceed line>","allowed_phases":["P3","P4"],"permission_mode":"smart","model":"swe-2-1-high","model_fallback":[],"max_launches":1,"launches_used":0,"current_phase":"P3","elevated_pause":true,"stop_before":[],"spawned":[],"result":null}
+  ```
+  `model_fallback` = owner-authorized degrade order for when `model` fails the launch probe (e.g. `["swe-2-flash-medium"]`; `["none"]`/`[]` = pause, do not spawn) — a flash hop is then a recorded owner choice, never a silent downgrade.
+- **Prompt file:** `docs/changes/<Change-ID>-next.md` — regenerate each hop from the anchor's Plan progress, never from memory. Required: the `proceed local P<n>` line; hop number; an instruction to **validate chain.json first** (`current_phase` match, `launches_used < max_launches`, phase in `allowed_phases`, `result == null` — mismatch → stop, report, do no work); an instruction to **self-check the runtime model** — `sessions.model` for its own session id (the injected Chat-depth line) must sit in `{model}` ∪ `model_fallback`; mismatch → hard-stop, report, do no work (wrong-model launch = failed launch, not fallback); the standard NEXT CHAT fields; the chain duties below. After a confirmed launch delete the consumed `next.md` (leftover prompt + spare `launches_used` = replay surface).
+- **Spawn — exactly once, only after phase verify green + launch probe passes (headless `-p`; recipe verified + model gating learned 2026-12-27):**
+  ```powershell
+  Start-Process -WorkingDirectory 'E:\example-app' -FilePath 'C:\Users\<you>\AppData\Local\Programs\Devin\resources\app\extensions\windsurf\devin\bin\devin.exe' -ArgumentList '-p','--prompt-file','docs/changes/<id>-next.md','--permission-mode','smart','--model','<chain.json model>','--export','C:\Users\<you>\devin-chain-logs\<id>\P<n>.atif.json'
+  ```
+  **Launch probe (required before spawn, once per session):** `-p` is model-gated — swe-2 families exit `Upgrade to Pro` on this account; only flash-family launches. Run `devin -p "ping" --model <chain.json model>` first (non-zero = gated). Probe fails → walk `model_fallback` probing each entry; `none`/empty → hard-stop below. Record `{probed, at, result}` in `chain.json`.
+  `-p` is the verified recipe: runs unattended, exports `.atif.json`, then **opens interactive in Devin Desktop** (do NOT use `wt`+TUI — those sessions never attach in the IDE; `devin <path> -- <prompt>` / `path + --prompt-file` create no session). Nothing answers a permission prompt in `-p` — treat as fail-closed. Permission mode ∈ {normal, accept-edits, smart}; `dangerous`/`autonomous` forbidden. `--model` always from `chain.json.model` (default `swe-2-1-high`) — never silently accept the account default (Flash Medium ran the first P4 hop). Record `{phase, at, status:"launched"}` in `spawned` and bump `launches_used` **before** spawning; verify the hop landed via `devin list` + transcript, **and verify the landed model**: `sessions.model` for the spawned id ∈ `{model}` ∪ `model_fallback` — mismatch → `devin rm` the orphan, mark the launch failed in `spawned`, stop (wrong-model landing = failed launch).
+- **Hard stops — do not write next.md, do not spawn; report and end:** the next phase is elevated (per anchor row or elevated-domain list) without a named approver · verify red · `launches_used >= max_launches` · anchor↔git reconcile mismatch · a `stop_before` item is reached · launch probe fails on `model` and every authorized `model_fallback` entry.
+- **Chain end:** the last allowed phase runs plan-complete, pushes per policy, writes `chain.json.result = {ship_sha, pushed_at}`, prints the SHIP block. No Live access.
+- **Kill switch:** owner deletes/renames `chain.json` — every hop checks it; the chain dies.
+- **Advisory gate:** built for ≥3 remaining phases; on fewer, name the gate once and honor an explicit owner `auto-chain` anyway.
+- **Orphans:** spawned sessions appear in `devin list` — `devin rm` cleans them; `spawned` is the launch record. **Delete guard:** `devin rm` only targets session ids in `chain.json.spawned`. Tier-2 (2026-12-28): `devin_chain_spawn_blocked` + `before_shell.decide` deny any `devin … --prompt-file` exec unless `docs/changes/<id>-chain.json` still authorizes a launch (`result` null, `launches_used < max_launches`) and `--model` ∈ `{model}` ∪ `model_fallback` (mandatory flag — the account default is never an authorized hop model). `session_context` injects `Runtime model (sessions.db)` and screams `MODEL DRIFT` on out-of-set models. `devin rm` targeting stays Tier-1 (rule text, no hook).
+
+### New chat — context discipline (do not waste tokens)
+
+The next Agent session should **continue the plan**, not rediscover the repo.
+
+- **Read first (fixed order):** **Every Local Agent session (bootstrap)** → `docs/changes/<Change-ID>-plan.md` (if required) → Evidence Pack → owner's **NEXT CHAT** block → `git log -1 origin/main` (or **Prior SHA**). Reconcile SHA with `git status`; if mismatch, fix before coding.
+- **Context reset mid-plan (Devin):** on resume after compaction, reconcile the anchor with the real chat tree — `sessions.db` → `message_nodes` (read-only, survives resets) wins over the injected summary. Non-Devin: skip.
+- **Divergence check (v2, deterministic):** when local `HEAD` carries unpushed commits (final-only stack), run `git diff <last-phase-sha>..origin/main --stat` and compare moved files against the anchor's **Blast radius**. Overlap → `git pull --rebase` or a checkpoint push **before coding** — settle at session start, not at the final push.
+- **Sibling check (v2.1):** at bootstrap run `git status --porcelain` — entries you did not create mean a sibling session is mid-flight: never `git stash`/`checkout`/`clean` or rewrite outside phase scope until the owner confirms; commit with explicit paths (`git add <paths>`, never `-A`/`-a`) (R17).
+- **Sibling audit (positive variant, observed 2026-12-26):** for **L/XL** plans the owner may run a fresh read-only audit of the running plan/anchor for verification gaps — findings land in the anchor's gap-resolution notes, never direct edits. Caveat: a same-model auditor shares the builder's priors — a clean audit is weaker evidence than it looks.
+- **Lean discovery (default):** open paths in **Touch only**; search narrowly for symbols you must change this phase.
+- **No repeat work:** do not re-run broad greps or full `pytest` for out-of-scope areas already green in **Plan progress** — unless **break-glass** below applies.
+- **Break-glass (widen discovery once):** mandatory targeted read/search when any of: this phase touches a path not in the prior **Touch only**; **Elevated** domain or moved **Invariants**; shared hotspots (`feature_control_service`, `celery_tasks`, Meta/webhook ingress, payment/checkout, migrations); failure looks like wrong layer (imports, unrelated tests); handoff SHA wrong or anchor stale. Search **blast radius** symbols from the anchor only — not the whole repo.
+- **Tests once per phase:** one verification pass at phase end (plus fix loops). **Plan complete** runs full pytest or packet **Verify** once (see below).
+
+### Handoff template (required fields)
+
+Re-read the anchor, state what is **not** done, tailor the prompt. Include all applicable bullets:
+
+```text
+NEXT CHAT — copy-paste:
+proceed local P<n> <short scope> — <1-line goal>.
+
+Plan position:
+- Change ID: <id>
+- Plan anchor: docs/changes/<Change-ID>-plan.md
+- Done: P1 … P<n-1> @ <full commit SHA on origin/main if pushed, else local commit + "not pushed per plan">
+- This chat: P<n-1> closed; verification: <exact command, green>
+- Not run yet: <cumulative deferred checks — e.g. full pytest, migration>
+- Decisions: <1–3 bullets — why this approach>
+- Open risks: <what next phase could break, or none>
+- Remaining: P<n> … P<last> — <one line each>
+- Touch only: <paths>
+- Do not touch: <paths>
+- Prior artifacts: <migration, tailwind build, matrix publish pending, etc.>
+- Gates: pre-commit/pre-push passed for last commit <yes>; push policy <per-phase | final-only | not pushed yet>
+- Session recommendation: RECOMMEND: NEW SESSION | RECOMMEND: SAME SESSION — <1–2 lines of reasoning>
+- Auto-chain: ALLOWED (<remaining phases>, all non-elevated; launch: probed | unprobed) | NOT ALLOWED — <reason>
+
+Context: lean discovery; break-glass if elevated/shared/SHA mismatch; anchor is source of truth.
+```
+
+**Auto-chain flag (required, advisory, two dimensions).** ALLOWED says the *phase* is eligible (≥1 non-elevated phase remains, no `stop_before` item inside remaining scope, anchor current); `launch:` says whether this machine can *spawn* it — `probed` = the `-p` launch probe against `chain.json.model` (or an authorized `model_fallback` entry) ran clean this session, `unprobed` = unknown. `ALLOWED … launch: unprobed` means the owner takes the spawn risk — an unprobed capability claim is a guess (hint-not-truth, R22). The flag is guidance — the owner's `auto-chain` keyword remains the sole authorization.
+
+**Session recommendation (required, advisory).** Reason over: (a) phase transition vs same-phase follow-up; (b) next-phase path overlap with this session's debates (contamination); (c) next-phase size vs a fresh session budget — mid-phase quota death is a documented failure mode (risk register). A phase transition into a substantial next phase normally recommends **NEW SESSION** — the anchor is built for lean discovery, not inherited stale assumptions; a trivially small remainder may recommend **SAME SESSION**. Advisory, not binding — pasting a `RECOMMEND: NEW SESSION` block into the same chat is a conscious owner call.
+
+Short one-liner form is OK only for **class S**, single phase, single file; everything else uses the full block.
+
+### Plan complete (final phase — end target)
+
+When the **last** phase of the plan is done:
+
+1. Run **Pre-commit and pre-push gate** with **full** verify (project `pytest` or packet **Verify**) — must be green.
+2. Anchor **Acceptance** checklist checked; all plan work **committed**; **`git push origin main`** per push policy (final phase always pushes unless owner deferred entire plan). **Stamp-closure (mandatory, v2):** the acceptance stamp commit flips every phase row `Pushed? → yes` and the Phases-table `Status → done` in the *same* commit — never deferred (learned CHG-20261213: ~70 rows stuck claiming "not pushed" on pushed commits).
+3. End the reply with deploy-ready SHA (owner runs redeploy on Live):
+
+```text
+SHIP — Live redeploy (owner, SSH as example-app):
+cd /var/www/example-app
+APPROVED_SHA=<full commit SHA on origin/main> bash scripts/redeploy.sh
+```
+
+If Feature Control matrix/limit changes were part of the plan, remind: Admin **Publish Live** is still required — deploy SHA alone is not enough for limits.
+
+Do not overlap phases in the suggested **proceed** line.
+
+### Post-deploy regression pattern (learned CHG-20261121)
+
+When corruption follows a deploy and Local is clean:
+
+1. **Hypothesis table in the anchor before code** — code-level and env-side hypotheses as separate rows (H1, H2a…), each marked CONFIRMED / RULED OUT with evidence. Never guess live state.
+2. **Env-side hypotheses settle via the owner-run allowlisted live checklist** — status/logs, diagnose script, `/health`, `git rev-parse HEAD`; record outputs in the anchor.
+3. **Repro-first:** strict-xfail tests prove the mechanism while the suite stays green; the fix phase flips them to permanent guards.
+4. **Blast radius = shared layers the diff rides on** (queue lanes, scoped DB sessions, resolvers, Redis route maps) — a multi-change deploy makes attribution ambiguous; record the deployed diff range (`<prev>~1..<tip>`).
+5. **Cross-tenant invariant:** ingress resolution never falls back across workspaces — unrouted dead-letters, never guessed. A NULL/unverifiable index never counts as a match.
+
+### Single-session complete (no further phase)
+
+When the whole task finishes in **one** chat (class S or final phase already done):
+
+1. Pre-commit/pre-push gate + verify green.
+2. Commit/push per owner request or multi-phase finish-gate rules.
+3. If deployable app change: include **SHIP** block with `APPROVED_SHA` when owner expects Live deploy; if docs/rules-only, state "no redeploy required" and still give SHA if pushed.
+4. No NEXT CHAT block unless owner may continue related work later — then use short handoff with packet/anchor link.

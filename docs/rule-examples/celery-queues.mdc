@@ -1,0 +1,21 @@
+---
+description: Celery queue split for MirOne tasks
+globs: app/tasks/**
+alwaysApply: false
+---
+
+> **Worked example — reference deployment.** This file is the reference
+> deployment's rule preserved verbatim (its `app/…` globs, `mirone_*`
+> identifiers, and `docs/` references describe the upstream layout — they do
+> not exist in a consumer repo). It is curriculum for the pattern it encodes,
+> not installable policy: copy-adapt it into `.cursor/rules/` for your own
+> stack. Personal contact details were removed.
+
+# Celery queues
+
+- Every `@shared_task` / `@celery.task` must set `queue='default'` or `queue='ai_tasks'`. No implicit `celery` queue.
+- Fast (webhooks, mail, notifications, chat routing, media send, courier): `queue='default'` → worker-fast (`-Q celery,default`).
+- Heavy AI (Visual/Head AI, Bulk SEO, child-AI scans, OmniAds scans): `queue='ai_tasks'` → worker-heavy-ai (`-Q ai_tasks`).
+- Never put heavy Gemini/AI work on the fast lane.
+- `tests/test_celery_queue_policy.py` fails if a task decorator omits `queue=` or lands on the wrong lane.
+- Scoped SQLAlchemy sessions; commit/rollback in try/finally — every failure path rolls back, not only the finally. A bad commit without rollback leaves `PendingRollback` and silently poisons later tasks on that worker (pm2 stays "online", queues look empty).

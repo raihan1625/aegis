@@ -1,0 +1,21 @@
+---
+description: Meta webhook ingress — signature, dedupe, queue
+globs: app/services/meta_*.py,app/tasks/meta_*.py,app/routes/api_social.py,app/utils/webhook_security.py,app/services/wa_system_route_service.py
+alwaysApply: false
+---
+
+> **Worked example — reference deployment.** This file is the reference
+> deployment's rule preserved verbatim (its `app/…` globs, `mirone_*`
+> identifiers, and `docs/` references describe the upstream layout — they do
+> not exist in a consumer repo). It is curriculum for the pattern it encodes,
+> not installable policy: copy-adapt it into `.cursor/rules/` for your own
+> stack. Personal contact details were removed.
+
+# Meta webhook security
+
+- Verify Meta signature (`VERIFY_TOKEN` / `META_APP_SECRET` path) before processing body.
+- Redis atomic dedupe on message/event IDs — never drop the lock "to debug."
+- Ingress stays on the fast Celery lane (`queue='default'`); heavy AI stays on `ai_tasks`.
+- Workspace resolution never falls back across tenants — unrouted inbound dead-letters (`record_unrouted_inbound`), never guessed into another workspace; a guess is worse than a drop. A NULL/unverifiable blind index never counts as a match.
+- Do not change Socket.IO to websocket upgrades; polling-only remains.
+- Elevated seat: Security (and Celery if task name/queue/retry moves). Packet + Approver before code.

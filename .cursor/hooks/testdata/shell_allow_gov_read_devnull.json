@@ -1,0 +1,4 @@
+{
+  "command": "cat .cursor/hooks.json 2>/dev/null | head -60",
+  "cwd": "E:\\example-app\\.matrix-void"
+}

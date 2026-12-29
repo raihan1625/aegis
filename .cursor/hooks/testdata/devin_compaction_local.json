@@ -1,0 +1,6 @@
+{
+  "hook_event_name": "PostCompaction",
+  "summary": "fixture summary",
+  "cwd": "E:\\example-app",
+  "session_id": "fixture"
+}

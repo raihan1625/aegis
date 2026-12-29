@@ -1,0 +1,7 @@
+{
+  "hook_event_name": "ContextInput",
+  "text": "compacted transcript summary",
+  "compacted": true,
+  "cwd": "E:\\example-app",
+  "session_id": "fixture"
+}

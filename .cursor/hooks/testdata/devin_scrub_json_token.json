@@ -1,0 +1,15 @@
+{
+  "hook_event_name": "PostToolUse",
+  "tool_name": "exec",
+  "tool_input": {
+    "command": "curl https://api.example/token"
+  },
+  "tool_response": {
+    "success": true,
+    "output": "{\"access_token\": \"tok_live_9876543210\", \"expires_in\": 3600}",
+    "error": "Bearer ghp_ABCDEFGHIJKLMNOPQRST1234"
+  },
+  "cwd": "E:\\example-app",
+  "session_id": "fixture",
+  "prompt_id": "fixture"
+}

@@ -1,0 +1,20 @@
+---
+description: Feature Control gates — no hardcoded plan limits
+globs: app/routes/**,app/services/**
+alwaysApply: false
+---
+
+> **Worked example — reference deployment.** This file is the reference
+> deployment's rule preserved verbatim (its `app/…` globs, `mirone_*`
+> identifiers, and `docs/` references describe the upstream layout — they do
+> not exist in a consumer repo). It is curriculum for the pattern it encodes,
+> not installable policy: copy-adapt it into `.cursor/rules/` for your own
+> stack. Personal contact details were removed.
+
+# Feature Control
+
+- All plan gates/quotas/teasers/denials via `feature_control_service.py`.
+- Never hardcode plan limits in routes or templates.
+- Quota: gate/check then increment after success.
+- OmniAds: plan quota then wallet `can_afford`; deduct in Celery with Redis lock.
+- Limit text changes need Admin **Publish Live** (code deploy ≠ matrix publish).

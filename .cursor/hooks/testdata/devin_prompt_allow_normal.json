@@ -1,0 +1,7 @@
+{
+  "hook_event_name": "UserPromptSubmit",
+  "prompt": "proceed local P2 devin hooks port",
+  "cwd": "E:\\example-app",
+  "session_id": "fixture",
+  "prompt_id": "fixture"
+}

@@ -1,0 +1,5 @@
+{
+  "command": "git status",
+  "cwd": "/var/www/example-app",
+  "workspace_roots": ["/var/www/example-app"]
+}

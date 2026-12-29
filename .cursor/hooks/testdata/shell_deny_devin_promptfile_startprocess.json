@@ -1,0 +1,4 @@
+{
+  "command": "Start-Process -WorkingDirectory 'E:\\example-app' -FilePath 'C:\\Users\\ABC\\devin.exe' -ArgumentList '-p','--prompt-file','docs/changes/CHG-20990101-x-next.md','--export','C:\\logs\\x.json'",
+  "cwd": "E:\\example-app\\.matrix-void"
+}

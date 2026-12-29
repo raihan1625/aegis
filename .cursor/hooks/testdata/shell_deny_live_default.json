@@ -1,0 +1,5 @@
+{
+  "command": "python -c \"print(1)\"",
+  "cwd": "/var/www/example-app",
+  "workspace_roots": ["/var/www/example-app"]
+}

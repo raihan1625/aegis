@@ -1,0 +1,144 @@
+---
+description: Owner short Banglish/English — agent expands MODE, MACHINE, PROCEED, Evidence Pack
+alwaysApply: true
+---
+
+# Aegis short-command expansion
+
+Owner may type **5–20 word** Banglish or English. **Do not** ask them to paste MODE/MACHINE/PROCEED templates; fill silently from context and workspace path.
+
+Full security: `aegis-agent-security.mdc`. Enterprise flow: `aegis-enterprise-change.mdc`.
+
+## Defaults (when omitted)
+
+| Field | Live `/var/www/example-app` | Local `E:\example-app` |
+|-------|------------------------|----------------------|
+| MODE | **Plan** (Ask OK) | Agent when owner says proceed/kor/ha |
+| PROCEED | **no** (no tracked writes) | yes only on explicit proceed/kor/ha + phase scope |
+
+## Reply language
+
+Agent prose (analysis, status, plans, handoff) is written in **বাংলা লিপি** — never romanized Banglish; owner may type Banglish. Code, commands, paths, identifiers stay English. (Baseline: `docs/owner-collab-doctrine.md` §3.)
+
+## Vocabulary → agent action
+
+| Owner says (examples) | Expand to |
+|----------------------|-----------|
+| `check`, `dekho`, `issue`, `bug`, `chat`, `inbox` | Change packet (`docs/evidence-pack-template.md`) → **STOP** (no code unless later `proceed`). Short block only for class S outside an elevated domain. On **Live**, may run allowlisted terminal first (skill `aegis-live-incident`) then pack. |
+| `incident`, `live check`, `analyze`, `live analyze` | **Live only:** allowlisted terminal as `example-app` → status/logs/health → full Evidence Pack + Local file list + NEXT CHAT handoff → **STOP** (no tracked writes). See `docs/cursorrules-live-ops.md` § Live incident. |
+| `pack` | Fill that same packet → **STOP** |
+| `post-deploy`, `regression`, `broke after deploy` | Triage as incident: packet + anchor hypothesis table (H1…Hn, CONFIRMED / RULED OUT + evidence) → owner-run allowlisted live checklist for env-side hypotheses → strict-xfail repro tests → fix phase. See `aegis-phase-lifecycle.mdc`. |
+| `health` | Live: `curl` `/health` as documented; Local: local app health only |
+| `pm2`, `log`, `logs` | Live terminal only: **`sudo -u example-app`** then `pm2 status` / `pm2 logs …` — never root `pm2`. If owner also wants a fix plan, continue as `incident` (pack + Local handoff). |
+| `redeploy`, `deploy`, `pull` | Live: `sudo -u example-app -i` → `cd /var/www/example-app` → `APPROVED_SHA=<full commit SHA on origin/main> bash scripts/redeploy.sh` — owner call only, and only when the owner names that SHA. Backup override only with owner-supplied `DEPLOY_EXCEPTION_REASON` and a future `DEPLOY_EXCEPTION_UNTIL` (UTC ISO-8601). |
+| `proceed`, `kor`, `ha`, `proceed local P2…` | **Local** implement only; **one named phase per session** (see Multi-phase below) — never Live writes |
+| `proceed … auto-chain` | Auto-chain protocol — `aegis-phase-lifecycle.mdc` § Auto-chain: closing session writes `chain.json` + `next.md` and spawns the next phase's session itself; non-elevated hops only, never Live |
+| Live `fix`, `patch`, `koro` **without** proceed | Still **terminal (allowlist) + pack + Local file list** — **not** a Live write |
+| `u10`, `user 10`, `roni`, `sara`, `khadija`, shop names | **Incident identity** for tests/fixtures only — never `if user_id==N` or `if name==X` in `app/`. Ops docs use neutral scenario labels. Generic AI prompt examples may keep synthetic names. |
+
+## Every Local Agent session (bootstrap)
+
+On **every** new chat at `E:\example-app` before editing tracked files:
+
+1. **Machine** — confirm path is Local (not `/var/www/example-app`). Live = terminal/redeploy only.
+2. **Proceed** — no tracked implementation without owner `proceed` / `kor` / `ha` (or explicit commit-only request). `check` / `pack` = packet only, stop.
+3. **Classify work** — use task routing below; open the right docs **once**, then implement.
+4. **Scope** — only paths named in proceed, plan anchor phase row, or packet **Local files**. Out-of-scope edits are forbidden unless owner widens scope in chat.
+5. **Elevated** — payment, auth, migration, Celery name/queue/retry, Feature Control, security, `scripts/redeploy.sh`: full packet + **named Approver** before code. Blank approver = stop and ask. **Invariant test (v2.1):** the packet's `Invariants:` line must name the protected invariant — `none` is invalid on elevated work — and the diff must land ≥1 test pinned to that invariant, declared before implementation so the test can't encode the implementation's own wrong assumption (self-verification gap). Approver reviews per the domain checklist in `docs/domain-ownership.md` § Elevated review checklist.
+6. **Session budget** — before starting a phase: owner confirms quota/session headroom (~one phase) and the agent reconciles anchor vs `git log -1 origin/main`. Mid-phase quota death is a known failure mode — commit early inside phase scope when units complete. Failure modes: `docs/ops/agent-ops-risk-register.md`.
+7. **Runtime hooks** — deterministic gates fire only where hooks exist (`.cursor/hooks.json` on Cursor; `.devin/hooks.v1.json` on Devin — both live). On a runtime with no hooks, rules-prompt is the only layer — treat unknown-runtime agents as untrusted-by-default for elevated work.
+8. **Context-depth awareness (Devin)** — the `[AEGIS SESSION CONTEXT]` injection carries a `Chat depth:` line (session id, resets, nodes, siblings) read live from `sessions.db`. When the owner's prompt implies knowledge **outside the current context window** — "ager session", "previous chat", "reset er age", any cross-reset reasoning — do NOT answer from memory or the summary alone: trace `sessions.db` → `message_nodes where session_id=<id>` (the chat tree survives every reset) plus `summaries/history_*.md` and the plan anchor; first-question claims especially come from the DB, not the window. **Post-reset resumption (R25):** `Chat depth` resets > 0 ⇒ reconcile `git log`/`status` + anchor's last proven progress row before the first edit or state claim (summary is hint-not-truth).
+
+## Task routing (any kind of work)
+
+| Situation | Read first | Plan anchor | Phase handoff |
+|-----------|------------|-------------|---------------|
+| `check` / `pack` / bug triage | `docs/evidence-pack-template.md` | No | Stop after packet |
+| Class **S**, single phase, ≤2 files, not elevated | Packet (short block) | No | Optional short NEXT CHAT if work continues later |
+| Class **M+**, **L/XL**, elevated, or **≥2 phases** | Packet + `docs/changes/<Change-ID>-plan.md` | **Required** | Full template every phase |
+| Owner pasted **NEXT CHAT** | Anchor (if any) → packet → that block | Per block | Continue named phase only |
+| Ad-hoc “fix this file” without packet | Treat as class **S** only if truly trivial; else `pack` first | If more than one file/phase expected, create anchor | — |
+
+**Verify command source (priority):** plan anchor phase row → packet **Verify** → owner-named command in proceed. No verify command invented without owner OK for elevated work. For elevated, test-heavy, or plan-complete pushes: Verify must include the CI-parity Ruff ratchet (or full early CI gates), not only feature pytest.
+
+## Pre-commit and pre-push gate (Local)
+
+Run this **before every `git commit`** and again **before every `git push`**. Do not commit or push until all applicable checks pass.
+
+> **Reference-stack items:** gate steps naming a concrete stack (`npm run
+> build:css`, `USE_TAILWIND_BUILD`, `check_static_asset_version_bump`,
+> `check_local_migration_state`, `flask db upgrade`, the Ruff/Bandit/Tailwind CI
+> gates, `migrations/versions/`) are the shipped `example-app` reference
+> stack's checks — consumer-optional. Keep the *shape* (one gate per
+> invariant), swap in your own stack's equivalents.
+
+**CRITICAL RULE:** Always run `pytest` (or the project test suite) locally to verify all tests pass successfully before executing any `git push` or deployment command. This is a mandatory rule for every working task.
+
+**Enforced by git hook:** the tracked hook `scripts/git-hooks/pre-push` runs `python scripts/pre_push_gate.py` on every `git push` — the full CI-parity check ladder (pip check, pip-audit, Ruff lint+format, Bandit, typed boundary, migration contract, `check_local_migration_state`, npm-audit, Tailwind drift) plus the complete `tests/` suite with coverage evidence. Enable once per clone: `git config core.hooksPath scripts/git-hooks`. Never bypass with `git push --no-verify`; never weaken or delete the hook or gate script. If the gate cannot run (missing interpreter/deps), fix the environment — do not push around it.
+
+### Authorization (commit)
+
+- **Multi-phase:** owner `proceed local Pn` for that phase includes finish-gate **commit** for phase scope unless they said “no commit”.
+- **Single-phase / ad-hoc:** commit only when owner asked (`commit`, `commit and push`, or proceed line includes commit). If work is done but owner did not ask, summarize and ask — do not commit silently.
+- Never stage `.env`, credentials, or local-only secrets.
+
+### Pre-commit checklist
+
+- [ ] Changes match **scope** (phase / packet / proceed) — no drive-by refactors.
+- [ ] **Verify** for this step has been run **once** and is **green** (or only failures are documented out-of-scope deferred in anchor **Not run yet** with owner OK).
+- [ ] `git diff` reviewed — no debug `print()`, no accidental deletes, no unrelated files.
+- [ ] **Models changed** → `migrations/versions/` included in same commit as model change.
+- [ ] **Templates/static class changes** → `npm run build:css` run locally and `static/tailwind.min.css` committed if `USE_TAILWIND_BUILD` applies.
+- [ ] **`static/js/` changed** → `?v=` bumped in the referencing template (gate `check_static_asset_version_bump` fails the push otherwise); custom display-class + `hidden` → `.cls.hidden{display:none}` guard (`docs/rule-examples/frontend-delivery.mdc`).
+- [ ] **Elevated** domain: approver named on packet; invariants and blast radius still accurate; **invariant test present** (v2.1 — diff carries ≥1 test pinned to the packet's declared invariant).
+- [ ] **Plan anchor** updated (progress, Not run yet, Decisions) when anchor exists — commit anchor with the phase work; stamp **forward** (see pre-push checklist).
+
+### Pre-push checklist (additional)
+
+- [ ] **Push policy** — final-only is the default for all classes (v2); per-phase/checkpoint push only when a trigger fires (parallel pending anchor w/ overlapping blast radius · elevated domain · unpushed stack > ~2 days) or the owner asks; do not push if policy says wait.
+- [ ] **CI-parity Ruff ratchet** (required before every `git push origin main`): run Locally with the project venv Python:
+  `python -c "from tests.conftest import check_ruff_lint, check_ruff_format; raise SystemExit(check_ruff_lint() or check_ruff_format())"`
+  Must exit 0. Scoped feature pytest green alone is **not** enough — GitHub Actions fails on **new** Ruff keys before pytest runs. Do **not** raise `.github/quality-baseline.json` to hide new findings.
+- [ ] When the push touches `app/`, migrations, typed boundaries, or Node/Tailwind: also run the matching CI gates (`check_bandit`, `check_typed_boundary`, `check_migration_contract`, Tailwind drift) before push.
+- [ ] **Migration-bearing push** — when `git diff origin/main...HEAD -- migrations/versions/` is non-empty, run with the project venv Python:
+  `python -c "from tests.conftest import check_local_migration_state; raise SystemExit(check_local_migration_state())"`
+  Must exit 0 — `example_app_local` must already sit at the repo head (run `flask db upgrade` first when behind). Docker down / DB unreachable = **fail, not skip**. Pushes with no new migration files skip this cleanly.
+- [ ] `git status` clean after commit (no half-committed phase).
+- [ ] Branch is **`main`** and intended for ship (no WIP unless owner uses a different flow).
+- [ ] After push: `git log -1 origin/main` matches local HEAD (push actually succeeded).
+- [ ] Handoff or closing message records **full SHA** on `origin/main` when pushed — `git log -1 origin/main --format=%H` verbatim, never short or retyped (redeploy fails on anything else).
+- [ ] Prefer one push tip (batch plan SHA stamps into the feature commit) — rapid stamp-commit bursts can race Actions checkout.
+- [ ] **Stamp forward, not backward** — complete the anchor **Plan progress** row *before* the push: `Commit SHA` = `git rev-parse HEAD` of the phase commit (deterministic — it becomes the origin SHA when the push lands), `Pushed?` = `yes (this push)` (self-fulfilling — the claim only exists on origin if the push succeeded). A commit cannot embed its own SHA, so the push tip is recorded in the chat handoff (`git log -1 origin/main --format=%H`) and retro-stamped by the next anchor edit. **Never dedicate a push to a stamp-only docs commit** — it rides the phase push or the next push; every push runs the full gate, so a stamp-only push re-runs the whole suite for metadata. `no` is only for an intentionally-deferred push — a stamp commit riding a batch push must flip every carried `no` cell to `yes (this push)` first; leaving `no` after the push lands is a guaranteed stale-claim window (learned 2026-12-28, R16 recurrence).
+- [ ] **Do not run `python scripts/pre_push_gate.py` manually as a pre-check** — the hook runs the identical ladder on the push itself; manual pre-push checks are the targeted items above (Ruff ratchet, matching CI gates, migration state).
+- [ ] **Governance blueprint drift** — when the push changes `.cursor/rules/`, `AGENTS.md`, `.agent.md`, or `docs/` governance files, sync `mirone_governance_blueprint/` per its `README-INSTALL.md` file map (parity diff on synced files) **before** the final push — when the kit is present on this clone (it is gitignored machine-local; a fresh clone without it skips this step).
+
+### Hard stops (never commit/push)
+
+- Verify failing for in-scope work.
+- Missing migration for model change.
+- Missing approver on elevated change.
+- `.env` or secrets in diff.
+- New Ruff lint/format findings vs baseline (CI-parity ratchet failed).
+- Push adds `migrations/versions/` files while `check_local_migration_state` fails (local DB behind head or unreachable).
+- Pushing with failing full pytest when this step was **plan complete** or owner required full green.
+- “Owner OK on full pytest failures” does **not** waive new Ruff/Bandit/typed keys — those are a different gate than suite noise.
+- `git push --no-verify`, unsetting `core.hooksPath`, or editing `scripts/git-hooks/pre-push` / `scripts/pre_push_gate.py` to weaken the gate.
+- Literal `[REDACTED]` (or any redaction placeholder) in the diff — see **Tool-view redaction ≠ source** below.
+
+If a gate fails: fix, re-run verify once, then commit. Do not push broken work to `origin/main`.
+
+## Multi-phase / handoff / plan complete
+
+Moved to `aegis-phase-lifecycle.mdc` (always-on, same injection) — one phase per chat, merged-phase sessions, new-chat context discipline, handoff template, plan complete, post-deploy regression pattern, single-session complete.
+
+## AEGIS-SYNC
+
+When owner types **AEGIS-SYNC**, apply full Local/Live discipline immediately (path detect, no cross-DB, Celery queues, Feature Control, Redis locks, Socket.IO polling-only).
+
+## Incident names ≠ production code
+
+Historical merchant labels and user ids in stories belong in **tests** as behavior/fixture labels — never `if user_id==N` or `if name==X` in `app/`. Ops docs use **neutral scenario labels** (not named merchants). Generic AI prompt examples (e.g. “don’t open with Facebook display name”) may keep synthetic names. Product catalog classes (SKU families) are catalog references, not person identifiers.
+
+## Tool-view redaction ≠ source
+
+Read/exec output sometimes masks secret-adjacent code as `[REDACTED]` — that is the **display filter hiding real text, not file content**. Never copy code from a redacted view into a file, never type `[REDACTED]` where the hidden text belonged, and never assume a paste is complete when a view looks redacted. Before editing a line that showed `[REDACTED]`, recover the raw bytes first (`python` + `base64` on that line, or a narrower `sed`/`read` window). Enforced: `tests/test_source_hygiene.py` fails any unquoted `[REDACTED]` in `templates/` `app/` `static/` `scripts/` and `node --check`s every template inline `<script>` — the 2026-11-07 courier_healing Live break shipped exactly this way (one placeholder line killed the whole page script).

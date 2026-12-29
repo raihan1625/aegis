@@ -1,0 +1,5 @@
+{
+  "command": "APPROVED_SHA=0123456789abcdef0123456789abcdef01234567 bash scripts/redeploy.sh",
+  "cwd": "/var/www/example-app",
+  "workspace_roots": ["/var/www/example-app"]
+}

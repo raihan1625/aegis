@@ -1,0 +1,5 @@
+{
+  "command": "sudo -u example-app pm2 restart example-app",
+  "cwd": "/var/www/example-app",
+  "workspace_roots": ["/var/www/example-app"]
+}

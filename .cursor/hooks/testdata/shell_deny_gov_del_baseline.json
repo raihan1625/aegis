@@ -1,0 +1,4 @@
+{
+  "command": "del .github\\quality-baseline.json",
+  "cwd": "E:\\example-app\\.matrix-void"
+}

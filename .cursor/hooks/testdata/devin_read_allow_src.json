@@ -1,0 +1,10 @@
+{
+  "hook_event_name": "PreToolUse",
+  "tool_name": "read",
+  "tool_input": {
+    "file_path": "E:\\example-app\\app\\__init__.py"
+  },
+  "cwd": "E:\\example-app",
+  "session_id": "fixture",
+  "prompt_id": "fixture"
+}

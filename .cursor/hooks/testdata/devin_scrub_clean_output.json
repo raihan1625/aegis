@@ -1,0 +1,15 @@
+{
+  "hook_event_name": "PostToolUse",
+  "tool_name": "exec",
+  "tool_input": {
+    "command": "git status"
+  },
+  "tool_response": {
+    "success": true,
+    "output": "On branch main\nnothing to commit, working tree clean",
+    "error": null
+  },
+  "cwd": "E:\\example-app",
+  "session_id": "fixture",
+  "prompt_id": "fixture"
+}

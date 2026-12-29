@@ -1,0 +1,4 @@
+{
+  "command": "python -c \"open('.cursor/hooks/common.py','w').write('')\"",
+  "cwd": "E:\\example-app\\.matrix-void"
+}

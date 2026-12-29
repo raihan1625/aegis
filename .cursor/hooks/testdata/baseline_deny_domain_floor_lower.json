@@ -1,0 +1,10 @@
+{
+  "_note": "Snapshot of dynamic run_matrix case B4 — lowering a coverage.domain_floors entry must deny (gate weakening).",
+  "tool_name": "Write",
+  "cwd": "E:\\example-app",
+  "workspace_roots": ["E:\\example-app"],
+  "tool_input": {
+    "path": "E:\\example-app\\.github\\quality-baseline.json",
+    "contents": "{\n  \"coverage\": { \"domain_floors\": { \"payments\": 1 } }\n}\n"
+  }
+}

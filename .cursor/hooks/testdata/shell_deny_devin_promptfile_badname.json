@@ -1,0 +1,4 @@
+{
+  "command": "devin -p --prompt-file docs/changes/random-notes.md",
+  "cwd": "E:\\example-app\\.matrix-void"
+}

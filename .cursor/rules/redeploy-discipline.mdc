@@ -1,0 +1,13 @@
+---
+description: Live redeploy discipline — APPROVED_SHA only
+globs: scripts/redeploy.sh,scripts/safe_db_upgrade.py,scripts/post_deploy_smoke.sh
+alwaysApply: false
+---
+
+# Redeploy discipline
+
+- Ship only: `APPROVED_SHA=<full commit SHA on origin/main> bash scripts/redeploy.sh` as user `example-app`.
+- Never `pm2` from a root shell — use `sudo -u example-app` (or `sudo -u example-app -i`).
+- Backup override needs non-empty `DEPLOY_EXCEPTION_REASON` and a future `DEPLOY_EXCEPTION_UNTIL` (UTC ISO-8601).
+- Agent on Live: no tracked file edits; no `git commit` / migrate / Tailwind build.
+- Elevated seat: Release. Packet + Approver before changing these scripts.

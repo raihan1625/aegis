@@ -1,0 +1,13 @@
+---
+description: Migration safety — Local migrate, Live upgrade-only
+globs: app/models/**,migrations/**
+alwaysApply: false
+---
+
+# Migration safety
+
+- Model changes on Local only: `flask db migrate` then `flask db upgrade` against `example_app_local`.
+- Commit `migrations/versions/` in the **same** commit as the model change.
+- Never point Local tools at live DB `example_app_db`. Never run migrate on Live from Agent.
+- Live schema apply is VPS-only via `scripts/safe_db_upgrade.py` inside `redeploy.sh`.
+- Elevated seat: Migration. Full packet + named Approver before code.

@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "hooks": {
+    "beforeShellExecution": [
+      {
+        "command": "python .cursor/hooks/before_shell.py",
+        "failClosed": true,
+        "timeout": 15
+      }
+    ],
+    "beforeReadFile": [
+      {
+        "command": "python .cursor/hooks/before_read_file.py",
+        "failClosed": true,
+        "timeout": 10
+      }
+    ],
+    "beforeSubmitPrompt": [
+      {
+        "command": "python .cursor/hooks/before_submit_prompt.py",
+        "failClosed": false,
+        "timeout": 10
+      }
+    ],
+    "preToolUse": [
+      {
+        "command": "python .cursor/hooks/baseline_guard.py pre",
+        "matcher": "Write|StrReplace",
+        "failClosed": true,
+        "timeout": 15
+      }
+    ],
+    "afterFileEdit": [
+      {
+        "command": "python .cursor/hooks/baseline_guard.py after",
+        "failClosed": true,
+        "timeout": 15
+      }
+    ]
+  }
+}

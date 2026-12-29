@@ -1,0 +1,4 @@
+{
+  "command": "echo {} > tests/baseline-tenant-scope.json",
+  "cwd": "E:\\example-app\\.matrix-void"
+}

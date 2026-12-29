@@ -1,0 +1,168 @@
+# Reference-stack CI for the example-app deployment (Python/pytest + Ruff +
+# Bandit + Node/Tailwind + Flask-migrate). Consumer-optional: keep the shape —
+# cheap gates first, migration round-trip, coverage evidence — and swap in
+# your own stack's checks and service containers.
+name: pytest
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    services:
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: example_app_local
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d example_app_local"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      # Placeholders only — not production credentials.
+      # Ephemeral CI Postgres (example_app_local) + Redis; never production DB.
+      SECRET_KEY: ci-placeholder-not-a-secret
+      VERIFY_TOKEN: ci-placeholder-not-a-secret
+      META_APP_SECRET: ci-placeholder-not-a-secret
+      GEMINI_API_KEY: ci-placeholder-not-a-secret
+      PINECONE_API_KEY: ci-placeholder-not-a-secret
+      PINECONE_HOST_URL: https://ci-placeholder.invalid
+      OTP_HMAC_KEY: ci-placeholder-otp-hmac-key-min-32-chars
+      DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/example_app_local
+      CELERY_BROKER_URL: redis://127.0.0.1:6379/0
+      REDIS_URL: redis://127.0.0.1:6379/0
+      PYTHONPATH: .
+    steps:
+      # The repository policy permits no third-party GitHub Actions. Fetch the
+      # exact workflow ref with the runner's preinstalled Git instead.
+      - name: Checkout exact workflow ref
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git init .
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          AUTH_HEADER="$(printf 'x-access-token:%s' "${GH_TOKEN}" | base64 -w 0)"
+          git -c "http.extraheader=AUTHORIZATION: basic ${AUTH_HEADER}" fetch --no-tags --depth=1 origin "${{ github.ref }}"
+          unset AUTH_HEADER
+          git checkout --detach "${{ github.sha }}"
+          test "$(git rev-parse HEAD)" = "${{ github.sha }}"
+
+      - name: Verify ops script modes
+        run: |
+          test -x scripts/check_pm2_heartbeat.sh
+          test -x scripts/install_ops_crontab.sh
+          test -x scripts/restore_drill.sh
+          test -x scripts/pip_audit_monthly.sh
+          test -x scripts/verify_ops_foundation.sh
+          test -x scripts/post_deploy_smoke.sh
+
+      - name: Verify shell syntax
+        run: |
+          for script in scripts/*.sh; do
+            bash -n "$script"
+          done
+
+      - name: Verify Python 3.12
+        run: |
+          command -v python3.12
+          python3.12 --version
+          python3.12 -m pip --version
+
+      - name: Install dependencies
+        run: |
+          python3.12 -m venv .ci-venv
+          .ci-venv/bin/pip install --upgrade pip
+          # requirements-dev.txt includes requirements.txt. Live redeploy still
+          # installs requirements.txt only.
+          .ci-venv/bin/pip install -r requirements-dev.txt
+
+      - name: Check dependency consistency
+        run: .ci-venv/bin/python -m pip check
+
+      - name: Audit Python dependencies
+        run: .ci-venv/bin/python -c "from tests.conftest import check_pip_audit; raise SystemExit(check_pip_audit())"
+
+      - name: Ruff
+        run: |
+          .ci-venv/bin/python -c "from tests.conftest import check_ruff_lint; raise SystemExit(check_ruff_lint())"
+          .ci-venv/bin/python -c "from tests.conftest import check_ruff_format; raise SystemExit(check_ruff_format())"
+
+      - name: Bandit
+        run: .ci-venv/bin/python -c "from tests.conftest import check_bandit; raise SystemExit(check_bandit())"
+
+      - name: Typed boundary
+        run: .ci-venv/bin/python -c "from tests.conftest import check_typed_boundary; raise SystemExit(check_typed_boundary())"
+
+      - name: Migration contract
+        run: .ci-venv/bin/python -c "from tests.conftest import check_migration_contract; raise SystemExit(check_migration_contract())"
+
+      - name: Install Node dependencies from the lockfile
+        run: |
+          command -v node
+          node --version
+          npm ci
+
+      - name: Audit Node dependencies
+        run: .ci-venv/bin/python -c "from tests.conftest import check_npm_audit; raise SystemExit(check_npm_audit())"
+
+      - name: Tailwind CSS drift
+        run: .ci-venv/bin/python -c "from tests.conftest import check_tailwind_drift; raise SystemExit(check_tailwind_drift())"
+
+      - name: Migrate CI database
+        env:
+          FLASK_APP: wsgi.py
+        run: |
+          .ci-venv/bin/python - <<'PY'
+          import os
+          from sqlalchemy import create_engine, text
+          eng = create_engine(os.environ["DATABASE_URL"], isolation_level="AUTOCOMMIT")
+          with eng.connect() as conn:
+              conn.execute(text("CREATE EXTENSION IF NOT EXISTS vector"))
+          PY
+          .ci-venv/bin/flask db upgrade
+          # Round-trip the head revision — a broken downgrade() surfaces in
+          # CI on the push that introduced it, not on a Live rollback day.
+          .ci-venv/bin/flask db downgrade -1
+          .ci-venv/bin/flask db upgrade
+
+      # JUnit and coverage are evidence. coverage.floor_percent in
+      # quality-baseline.json fails the job when coverage drops below the floor.
+      - name: Run pytest
+        env:
+          AEGIS_FORBID_UNEXPECTED_SKIPS: "1"
+        run: |
+          mkdir -p quality-reports
+          set +e
+          .ci-venv/bin/python -B -m pytest tests/ \
+            --ignore=venv --ignore=.venv \
+            --ignore-glob='**/venv/**' --ignore-glob='**/.venv/**' \
+            --junitxml=quality-reports/junit.xml \
+            --cov=app \
+            --cov-report=xml:quality-reports/coverage.xml \
+            --cov-report=term
+          status=$?
+          set -e
+          if [ -f quality-reports/junit.xml ] && [ -f quality-reports/coverage.xml ]; then
+            .ci-venv/bin/python -c "from tests.conftest import check_coverage_evidence; raise SystemExit(check_coverage_evidence())" || status=1
+          fi
+          exit "$status"

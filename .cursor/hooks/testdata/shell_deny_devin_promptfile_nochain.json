@@ -1,0 +1,4 @@
+{
+  "command": "devin -p --prompt-file docs/changes/CHG-20990101-x-next.md --permission-mode smart",
+  "cwd": "E:\\example-app\\.matrix-void"
+}

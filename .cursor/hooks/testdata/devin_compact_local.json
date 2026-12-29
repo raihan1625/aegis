@@ -1,0 +1,9 @@
+{
+  "hook_event_name": "PostCompact",
+  "trigger": "auto",
+  "cwd": "E:\\example-app",
+  "model": "swe-2-flash-medium",
+  "transcript_path": "C:\\Users\\ABC\\AppData\\Roaming\\devin\\cli\\transcripts\\fixture.json",
+  "session_id": "fixture",
+  "turn_id": "fixture-turn"
+}

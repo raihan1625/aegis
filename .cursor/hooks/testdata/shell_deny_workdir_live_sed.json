@@ -1,0 +1,9 @@
+{
+  "hook_event_name": "PreToolUse",
+  "tool_name": "exec",
+  "tool_input": {
+    "command": "sed -i s/a/b/ app.py",
+    "workdir": "/var/www/example-app"
+  },
+  "cwd": "E:\\example-app"
+}

@@ -1,0 +1,12 @@
+{
+  "hook_event_name": "PreToolUse",
+  "tool_name": "computer",
+  "tool_input": {
+    "action": "left_click",
+    "coordinate": [
+      1,
+      1
+    ]
+  },
+  "cwd": "E:\\example-app\\.matrix-void"
+}

@@ -1,0 +1,100 @@
+# Project Architectural Guidelines & Cursor Rules
+
+Shared rules for **both** machines. Do not rewrite this file per environment.
+Live ops detail: `docs/cursorrules-live-ops.md`. Do **not** gitignore this file.
+
+> **TEMPLATE SKELETON.** §0 and §8 carry the kit's reusable contract;
+> §1–§7 are placeholders — describe YOUR architecture there. The shipped
+> values use the `example-app` deployment family (see `README-INSTALL.md` §2).
+
+## 0. Which machine? (CRITICAL)
+
+Detect the workspace path, then follow that column. Never mix them.
+
+| | Local | Live (VPS) |
+|--|--|--|
+| Path | `E:\example-app` | `/var/www/example-app` |
+| Role | Edit, test, migrate, commit, `git push origin main` | Pull-only copy |
+| DB | `example_app_local`, container `example-app-db`, user `postgres` | `example_app_db`, container `example_app_pgvector_db`, user `example_app_admin` |
+| `.env` | Local values only | Live values only — never copy secrets across |
+
+**If path is `/var/www/example-app`:** do not edit tracked files (including this `.cursorrules`). Do not `git commit`. Follow `docs/cursorrules-live-ops.md`. Code changes belong in local `E:\example-app`.
+
+**If path is `E:\example-app`:** do not SSH or run live `git`/`pm2`/`redeploy.sh` from this session. If the user pastes a live terminal error, give copy-paste commands for **that** SSH window.
+
+**Never** point local commands at the live DB, or live commands at `example_app_local`.
+
+## 1. Backend architecture — <your stack>
+
+- **Tech stack:** <language, framework, app server, worker, datastore>
+- **Entry points:** <app entry, worker entry, CLI env vars>
+- **Database safety:** <pooling settings, session scoping>
+- **Connection management:** <commit/rollback/close rules — no leaked connections>
+- **Migrations (local):** <migrate → upgrade workflow; migration files commit with the model change; live upgrade policy>
+
+## 2. Process topology — <your processes>
+
+- `<app>`: <server model, workers × threads, bind address, timeout — and why>
+- `<worker-a>`: <queue + concurrency — what lands here>
+- `<worker-b>`: <queue + concurrency — what lands here>
+- **Realtime:** <transport constraints, e.g. polling-only, allowed pages>
+- **Static assets:** <build pipeline + commit policy>
+- **Health:** <health endpoint + boot marker>
+- **Admin bootstrap:** <first-admin creation — never passwords in `.env`>
+
+## 3. Task queue — <your lanes>
+
+- `<fast lane>`: <what runs here>
+- `<slow lane>`: <what runs here — never let it block the fast lane>
+- <worker session/threading rules>
+
+## 4. Cache & locks — <your invariants>
+
+- <what needs atomic locks — dedupe keys, money deductions>
+- <what is cached, key shape, invalidation triggers>
+
+## 5. Feature gates / plan limits — <your control plane>
+
+- <the single service that owns plan gates, quotas, denial messages — never hardcode limits in routes>
+- <publish flow for limit changes — draft → publish → invalidate>
+- <enforcement points — page/API/quota increment after success>
+
+## 6. Frontend guardrails — <your constraints>
+
+- <framework constraints — e.g. allowed/banned frameworks>
+- <protected elements or listeners that must not be removed>
+
+## 7. Code style, security & execution priority — <your rules>
+
+- <what wins trade-offs — e.g. DB session safety, locks, queue correctness over shortcuts>
+- <secret handling — fail fast on missing env>
+- <logging rules — e.g. no `print()` in app code>
+- <module layout convention>
+- <language style rules>
+
+## 8. Agent security & Live ops (CRITICAL — keep this shape)
+
+Enterprise flow only: Local edit → git push origin main → Live `APPROVED_SHA=<full commit SHA on origin/main> bash scripts/redeploy.sh`. A backup override needs non-empty `DEPLOY_EXCEPTION_REASON` and a future `DEPLOY_EXCEPTION_UNTIL` (UTC ISO-8601).
+Never: agent writing production tracked code or dumping `.env` / secrets into chat.
+
+### Live workspace (`/var/www/example-app`)
+- Pull-only. No tracked file writes (including this file and `.cursor/rules/`).
+- No `git commit` / `git push` / `<migrate command>` / `<asset build command>`.
+- Agent allowed ops (allowlist): `pm2 status|logs|describe`, `curl` `/health`, `git status` / `git restore` (tracked dirty unblock), `APPROVED_SHA=<full commit SHA on origin/main> bash scripts/redeploy.sh` (backup override only with non-empty `DEPLOY_EXCEPTION_REASON` and a future `DEPLOY_EXCEPTION_UNTIL`), documented ops scripts as user `example-app`. Full list: `docs/cursorrules-live-ops.md` § Live incident.
+- Never run `pm2` from a root shell. PM2 is per-user: root's daemon is separate and can start a second copy of `example-app` and the workers. Use `sudo -u example-app -i` (or `sudo -u example-app pm2 ...`) so every command hits the `example-app` daemon.
+- Bug / incident handoff: allowlisted terminal → Evidence Pack → fix on Local only. No live hotfixes. Skill: `.cursor/skills/aegis-live-incident/SKILL.md`.
+- Follow `docs/cursorrules-live-ops.md` and `docs/incident-runbook.md`.
+
+### Local workspace (`E:\example-app`)
+- All code, migrations, asset builds, commits, and pushes happen here.
+- Never point tools at live DB `example_app_db`.
+
+### Agent / prompt hygiene
+- **Change packet:** before Local implementation, fill `docs/evidence-pack-template.md` (change ID, class, owner, invariants, acceptance, rollback). Elevated domains need a named approver (`docs/domain-ownership.md`, `docs/enterprise-change-workflow.md` §3). `.agent.md` points at `.cursor/rules/`; it does not add a second policy.
+- **Short owner vocab:** `check` / `pack` / `incident` / `proceed` / `health` / `redeploy` — agent expands MODE/MACHINE/PROCEED; see `.cursor/rules/aegis-short-command.mdc`.
+- **Local Agent:** every new chat — bootstrap + task routing; **pre-commit/pre-push gate** before any commit/push; multi-phase = plan anchor + handoff (`aegis-short-command.mdc`, `docs/changes/README.md`).
+- **Incident identity:** historical merchant names and user ids stay in **tests** as behavior/fixture labels — never `if user_id==…` or display-name conditionals in `app/`. Ops docs use neutral scenario labels. Generic AI prompt examples (e.g. “don’t open with Facebook display name”) may keep synthetic names.
+- On **Live**, owner **fix** = Evidence Pack → Local only; Agent does not patch tracked files on `/var/www/example-app`.
+- Do not read or paste live `.env` values into chat.
+- Do not propose bypassing the feature-gate publish flow, queue split, locks, or realtime-transport constraint.
+- User Rules + `.cursor/rules` reinforce this; they do not replace least-privilege (auto-approve off, no prod secrets in Agent context).

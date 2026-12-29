@@ -1,0 +1,4 @@
+{
+  "command": "git add integrity/manifest.sha256 && git commit -m \"docs: x\n\nCo-Authored-By: Bot <bot@users.noreply.github.com>\"",
+  "cwd": "E:\\example-app\\.matrix-void"
+}

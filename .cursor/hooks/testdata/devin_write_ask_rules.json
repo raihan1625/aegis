@@ -1,0 +1,9 @@
+{
+  "hook_event_name": "PreToolUse",
+  "tool_name": "write",
+  "tool_input": {
+    "path": "E:\\example-app\\.matrix-void\\.cursor\\rules\\x.mdc",
+    "contents": "x"
+  },
+  "cwd": "E:\\example-app\\.matrix-void"
+}

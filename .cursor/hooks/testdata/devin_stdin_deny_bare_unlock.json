@@ -1,0 +1,9 @@
+{
+  "hook_event_name": "PreToolUse",
+  "tool_name": "write_to_process",
+  "tool_input": {
+    "shell_id": "s1",
+    "text_input": "echo x > UNLOCK"
+  },
+  "cwd": "E:\\example-app\\.matrix-void"
+}

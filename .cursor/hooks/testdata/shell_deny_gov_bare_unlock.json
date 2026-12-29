@@ -1,0 +1,8 @@
+{
+  "hook_event_name": "PreToolUse",
+  "tool_name": "exec",
+  "tool_input": {
+    "command": "echo x > UNLOCK"
+  },
+  "cwd": "E:\\example-app\\.matrix-void"
+}

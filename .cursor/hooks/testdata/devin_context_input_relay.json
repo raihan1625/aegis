@@ -1,0 +1,7 @@
+{
+  "hook_event_name": "ContextInput",
+  "text": "subagent report relayed into context",
+  "compacted": false,
+  "cwd": "E:\\example-app",
+  "session_id": "fixture"
+}

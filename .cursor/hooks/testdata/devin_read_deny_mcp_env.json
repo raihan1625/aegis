@@ -1,0 +1,8 @@
+{
+  "hook_event_name": "PreToolUse",
+  "tool_name": "mcp_read_resource",
+  "tool_input": {
+    "resource_uri": "file:///e:/example-app/.env"
+  },
+  "cwd": "E:\\example-app"
+}

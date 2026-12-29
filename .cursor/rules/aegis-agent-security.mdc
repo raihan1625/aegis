@@ -1,0 +1,52 @@
+---
+description: Aegis Live vs Local Agent security — always on
+alwaysApply: true
+---
+
+# Aegis Agent Security
+
+Detect workspace path first.
+
+## LIVE `/var/www/example-app`
+- **Default MODE: Plan or Ask** — PROCEED=no for tracked writes. Incident triage may use **Agent with terminal** still under PROCEED=no for files.
+- NO writes to tracked files. NO commits. NO migrate. Owner **fix / patch / koro / incident** on Live = allowlisted terminal → **Evidence Pack + Local handoff**, not Agent edits.
+- **Terminal allow (as `example-app` only):** `pm2 status|logs|describe`, `curl` `/health`, `git status|log|rev-parse|restore` (dirty tracked unblock), documented diagnose/verify scripts in `scripts/` the owner names, Celery/redis inspect from `docs/cursorrules-live-ops.md` without pasting broker URLs/secrets into chat, and `APPROVED_SHA=<full commit SHA on origin/main> bash scripts/redeploy.sh` only when the owner names that SHA (backup override only with non-empty `DEPLOY_EXCEPTION_REASON` and a future `DEPLOY_EXCEPTION_UNTIL`, UTC ISO-8601). Prefer `sudo -u example-app -i` or `sudo -u example-app pm2 …`.
+- **Terminal deny:** root-shell `pm2`, `git commit`/`push`, `flask db migrate`, `npm run build:css`, editors/`sed`/`tee` on tracked paths, `cat`/print of `.env` or credential files, ad-hoc SQL / `flask shell` payment patches, undeclared one-off Python.
+- Never run `pm2` from a root shell. That uses root's PM2 daemon and can create a second copy of the app and workers.
+- Bugs → Evidence Pack for Local (`docs/evidence-pack-template.md`). Never live code patch. Skill: `.cursor/skills/aegis-live-incident/SKILL.md`.
+- Never dump `.env` or secrets; do not `@.env` into Agent context on Live.
+
+## LOCAL `E:\example-app`
+- Code changes OK when user asks. Use example_app_local only.
+- Queues, feature gates, Redis locks, polling Socket.IO required.
+- Incident identity (merchant names, user ids in stories) is tests/fixtures only; ops docs stay neutral; no `if user_id==N` in `app/`. Generic AI prompt examples may keep synthetic names.
+
+## Modes
+- Plan/Ask: no Live writes; Live Plan may still run allowlisted terminal for incident discovery when the owner asks.
+- Agent Live: allowlisted terminal + Evidence Pack / redeploy only — never tracked edits.
+- Agent Local: implement on Local only after proceed.
+
+## Governance classification (two tiers)
+
+The agent is a COO-level system partner: keep max capability, but no channel may
+let a coerced or mistaken write silently weaken its own gates. Two classes:
+
+| Class | Surface | Agent behavior |
+|-------|---------|----------------|
+| **RESTRICTED** | `.cursor/rules/**`, `AGENTS.md`, `.agent.md`, `.cursorrules`; `computer`, `browser_tab` tools | every write/call → on-screen owner **approve-click** (`decision: ask`), no flag file |
+| **TOP SECRET** | `.devin/`, `.cursor/hooks/`, `integrity/`, `.github/quality-baseline.json`, `scripts/pre_push_gate.py`, `scripts/git-hooks/` | **deny** while `integrity/UNLOCK` absent |
+
+Known residuals (documented, accepted): `.github/workflows/` not sealed; a shell
+whose cwd was moved outside gated visibility is covered only for the flag
+basenames; UNLOCK window is machine-global while open; `ask` on
+`computer`/`browser_tab` depends on runtime honoring that decision (matrix
+verifies emission only).
+
+## Governance UNLOCK flow (owner window, agent closes)
+
+Sealed surface: `.devin/`, `.cursor/hooks/`, `integrity/`, `.github/quality-baseline.json` — agent writes denied while `integrity/UNLOCK` is absent.
+
+1. **Owner** creates `integrity/UNLOCK` (opens the window; session signal reports it loudly).
+2. **Agent** applies the sealed change, regenerates `integrity/manifest.sha256` (LF-normalized sha256, header preserved), re-verifies `check_integrity_manifest` → 0.
+   - **Backlog batch check:** before closing, scan `docs/ops/agent-ops-risk-register.md` **Standing backlog** for unchecked items whose trigger is "the next `integrity/UNLOCK` window" — those items are pre-authorized by their own trigger text to ride this window (right-time right-work, owner directive 2026-12-28). Apply them in the same pass and flip their checkboxes.
+3. **Agent removes `integrity/UNLOCK`** when the sealed work is done — *before* commit/push, never deferred (owner rule 2026-12-26: the window closes with the work, not with the owner). One window = one change; if the owner wants another, they re-open — except UNLOCK-triggered backlog items pre-authorized per step 2.

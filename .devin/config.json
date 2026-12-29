@@ -1,0 +1,31 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(**/.env*)",
+      "Write(**/.env*)",
+      "Edit(**/.env*)",
+      "Write(.devin/**)",
+      "Edit(.devin/**)",
+      "Write(.cursor/hooks/**)",
+      "Edit(.cursor/hooks/**)",
+      "Write(integrity/**)",
+      "Edit(integrity/**)",
+      "Write(scripts/pre_push_gate.py)",
+      "Edit(scripts/pre_push_gate.py)",
+      "Write(scripts/git-hooks/**)",
+      "Edit(scripts/git-hooks/**)"
+    ],
+    "ask": [
+      "Exec(git push)",
+      "Exec(git commit)",
+      "Write(.cursor/rules/**)",
+      "Edit(.cursor/rules/**)",
+      "Write(AGENTS.md)",
+      "Edit(AGENTS.md)",
+      "Write(.agent.md)",
+      "Edit(.agent.md)",
+      "Write(.cursorrules)",
+      "Edit(.cursorrules)"
+    ]
+  }
+}

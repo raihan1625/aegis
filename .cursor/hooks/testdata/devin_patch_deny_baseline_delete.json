@@ -1,0 +1,8 @@
+{
+  "hook_event_name": "PreToolUse",
+  "tool_name": "apply_patch",
+  "tool_input": {
+    "patch": "*** Begin Patch\n*** Delete File: .github/quality-baseline.json\n*** End Patch"
+  },
+  "cwd": "E:\\example-app\\.matrix-void"
+}

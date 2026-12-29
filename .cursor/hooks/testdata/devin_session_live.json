@@ -1,0 +1,6 @@
+{
+  "hook_event_name": "SessionStart",
+  "source": "startup",
+  "cwd": "/var/www/example-app",
+  "session_id": "fixture"
+}

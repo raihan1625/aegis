@@ -1,0 +1,10 @@
+{
+  "hook_event_name": "PreToolUse",
+  "tool_name": "exec",
+  "tool_input": {
+    "command": "APPROVED_SHA=f41a340d255d356f151b91d27c5651d97855ec8a bash scripts/redeploy.sh"
+  },
+  "cwd": "/var/www/example-app",
+  "session_id": "fixture",
+  "prompt_id": "fixture"
+}

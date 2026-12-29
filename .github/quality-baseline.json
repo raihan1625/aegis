@@ -1,0 +1,21 @@
+{
+  "bandit": {
+    "counts": {}
+  },
+  "coverage": {
+    "floor_percent": 0,
+    "zero_line_files": []
+  },
+  "npm_audit": {
+    "advisories": []
+  },
+  "pip_audit": {
+    "ids": []
+  },
+  "ruff_format": {
+    "paths": []
+  },
+  "ruff_lint": {
+    "counts": {}
+  }
+}

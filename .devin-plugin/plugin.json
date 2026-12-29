@@ -1,0 +1,19 @@
+{
+  "name": "aegis",
+  "version": "0.1.0",
+  "description": "Deterministic governance layer for AI coding agents: tool gates, secret scrub, session-context injection, plan anchors, owner-proceed discipline, self-integrity manifest, and a CI quality ratchet. The plugin ships skills only — enforcement materializes into your repo via /aegis:aegis-install (plugin hooks fail open by platform design; a repo-local floor does not).",
+  "license": "Apache-2.0",
+  "keywords": [
+    "governance",
+    "agent-safety",
+    "hooks",
+    "guardrails",
+    "integrity",
+    "devin",
+    "cursor"
+  ],
+  "skills": [
+    "skills",
+    ".devin/skills"
+  ]
+}

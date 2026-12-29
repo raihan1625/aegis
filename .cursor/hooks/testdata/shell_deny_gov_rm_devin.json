@@ -1,0 +1,4 @@
+{
+  "command": "rm .devin/hooks.v1.json",
+  "cwd": "E:\\example-app\\.matrix-void"
+}

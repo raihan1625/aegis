@@ -1,0 +1,51 @@
+# environment.yaml — Devin DRS blueprint for a web app repo (the example-app
+# deployment).
+#
+# Status: DRAFT — cloud build not yet verified. `devin.exe cloud drs` needs
+# `devin auth login` on the owner machine first; then run
+# `blueprint-create --from-file environment.yaml` + `build`.
+# Secrets (real DATABASE_URL, SECRET_KEY, REDIS_URL, Meta/payment keys) must
+# come from org secrets via `devin cloud drs secret-create` — never inline
+# secret values here. The DATABASE_URL fallback below is only the committed
+# docker-compose dev credential for `example_app_local`, not a live secret.
+
+initialize:
+  # One-time toolchain setup baked into the snapshot.
+  - run: |
+      python3 -m venv venv
+      ./venv/bin/pip install -r requirements-dev.txt
+      npm ci
+      command -v redis-server >/dev/null || (sudo apt-get update && sudo apt-get install -y redis-server)
+
+maintenance:
+  # Every session start: local Postgres (pgvector), Redis, migrations to head.
+  - run: |
+      docker compose up -d db || true
+      redis-server --daemonize yes || sudo service redis-server start || true
+      export DATABASE_URL="${DATABASE_URL:-postgresql://postgres:[REDACTED]}"
+      export FLASK_APP=wsgi.py
+      ./venv/bin/flask db upgrade || true
+
+knowledge:
+  - name: lint
+    contents: |
+      CI-parity Ruff ratchet — required before every `git push origin main`:
+        ./venv/bin/python -c "from tests.conftest import check_ruff_lint, check_ruff_format; raise SystemExit(check_ruff_lint() or check_ruff_format())"
+      Other CI gates when a push touches app/ or migrations (same module):
+        check_bandit, check_typed_boundary, check_migration_contract.
+  - name: test
+    contents: |
+      Full suite (pytest.ini sets pythonpath):
+        ./venv/bin/pytest
+      Migration-bearing pushes also need example_app_local at repo head:
+        ./venv/bin/python -c "from tests.conftest import check_local_migration_state; raise SystemExit(check_local_migration_state())"
+  - name: startup
+    contents: |
+      docker compose up -d db
+      source venv/bin/activate && export FLASK_APP=wsgi.py
+      flask run --debug        # web app — Socket.IO polling-only
+      # Celery lanes (need broker env from org secrets):
+      #   celery -A run.celery worker -n worker-fast@%h -Q celery,default --concurrency=4 --prefetch-multiplier=1
+      #   celery -A run.celery worker -n worker-heavy-ai@%h -Q ai_tasks --concurrency=1 --prefetch-multiplier=1
+      #   celery -A run.celery beat
+      # After template/static class changes: npm run build:css

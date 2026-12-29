@@ -1,0 +1,4 @@
+{
+  "command": "sudo -u example-app pm2 status && pm2 delete app",
+  "cwd": "E:\\example-app\\.matrix-void"
+}

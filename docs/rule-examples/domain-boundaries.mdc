@@ -1,0 +1,52 @@
+---
+description: Domain boundaries — kernel whitelist, cross-domain edge ratchet, adapter registry, FC-gate rule
+globs: app/services/**,app/tasks/**,app/models/**,app/routes/**
+alwaysApply: false
+---
+
+> **Worked example — reference deployment.** This file is the reference
+> deployment's rule preserved verbatim (its `app/…` globs, `mirone_*`
+> identifiers, and `docs/` references describe the upstream layout — they do
+> not exist in a consumer repo). It is curriculum for the pattern it encodes,
+> not installable policy: copy-adapt it into `.cursor/rules/` for your own
+> stack. Personal contact details were removed.
+
+# Domain boundaries (boundary-governance program)
+
+Catalog of record: `docs/domain-boundary-map.md` — every `app/services|models|routes|tasks` file belongs to exactly one **domain** or the **kernel**. Plan anchor: `docs/changes/_archive/CHG-20261122-domain-boundary-governance-plan.md`.
+
+## Control tiers (why the layers exist)
+
+- **[D] Deterministic** — ratchet tests (`tests/test_domain_boundary_policy.py`, `test_adapter_registry_policy.py`), lane-lock, pre-push gate. Same result every time.
+- **[ND] Non-deterministic** — this file and the other `.mdc` steering rules, packets, anchors. Intent, not patterns.
+- **[H] Human** — owner `proceed` and elevated approver seats. Reserved for risk-tiered decisions (class M+/elevated) — blanket human routing is consent fatigue, not safety.
+
+## Edge rule (Packwerk bankruptcy model)
+
+- A `from app.services.<X> import` where `<X>` belongs to a **different domain** is a **cross-domain edge**.
+- Existing edges are baselined in `tests/test_domain_boundary_policy.py` — do not grow them. A **new** edge fails CI unless the change deliberately adds it to the baseline AND the map's named-seams table, with a packet line justifying it over a Celery task handoff or a kernel promotion.
+- Edges may only ever shrink. Removing a baseline edge is always welcome — do it in scope, not as a drive-by.
+- **Boy-scout convention:** when a packet touches a file carrying baseline edges, the packet may *declare* that file's edge cleanup in-scope — declared in the packet, never silently, never as a drive-by (pre-commit scope rule still governs). Removal is free: the ratchet's subset semantics need no baseline edit when an edge disappears.
+- **New service file** without a domain assignment in the map + test registry fails the policy test. Assign at birth.
+- **Kernel** modules (whitelist in map §1) may be imported by anyone; kernel must not import a domain. Adding to kernel needs a packet line.
+
+## Writes and seams
+
+- **Read** across domains only through the named seams in map §3.
+- **Write** to another domain's state only through that domain's service or a **Celery task handoff** — the sanctioned async seam. Never write another domain's table directly in new code.
+- Table owner = domain. New tables are owned by exactly one domain; cross-domain joins stay loose (`tenant_id`/`entity_id` references), but no-cross-join is **not** a rule — joins are product reality.
+
+## Adapter / ACL rule
+
+- New outbound provider integrations must: register in the map §4 adapter table, route timeout/retry/idempotency through `provider_call_policy`, and **normalize the provider payload into domain shape at the ingress boundary** — external formats never travel deeper than the adapter.
+- Raw `requests.`/`httpx.` call-sites outside registered adapters are ratcheted by `test_adapter_registry_policy`.
+
+## Feature-gate rule
+
+- A new feature or a major behavior change lands behind a tenant-scoped **Feature Control gate**. Strangler-style: build the new version beside the old, flip by flag, roll back by flag — zero-downtime retreat. Never hardcode plan limits (`feature-gates.mdc`).
+
+## Explicitly NOT the rule
+
+- **No** blanket zero-coupling: composite features (inbox reply consuming order + courier + credit context) are the product. Roadmap NEVER table.
+- **No** physical file moves under this program: the registry enforces boundaries without destroying `git blame`. Slice extraction is a LATER-trigger item.
+- **No** event bus / outbox / CQRS "because enterprise": each needs an incident-evidenced trigger in `docs/architecture-roadmap.md`.

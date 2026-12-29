@@ -1,0 +1,19 @@
+---
+description: Payment idempotency — no double-charge / double-deduct
+globs: app/services/payment*.py,app/routes/*payment*
+alwaysApply: false
+---
+
+> **Worked example — reference deployment.** This file is the reference
+> deployment's rule preserved verbatim (its `app/…` globs, `mirone_*`
+> identifiers, and `docs/` references describe the upstream layout — they do
+> not exist in a consumer repo). It is curriculum for the pattern it encodes,
+> not installable policy: copy-adapt it into `.cursor/rules/` for your own
+> stack. Personal contact details were removed.
+
+# Payment idempotency
+
+- Checkout and wallet paths must stay idempotent (intent key / Redis token / DB unique key as designed).
+- Never remove CSRF or idempotency-key checks to "fix" a funnel.
+- Wallet and OmniAds credit deductions: plan quota first, then affordability; deduct once under Redis lock in Celery.
+- Elevated seat: Payment (`docs/domain-ownership.md`). Full packet + named Approver before code.

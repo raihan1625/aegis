@@ -1,0 +1,10 @@
+{
+  "_note": "Snapshot of dynamic run_matrix case B5 — agent must not write coverage._defer (would silence its own ratchet proposals).",
+  "tool_name": "Write",
+  "cwd": "E:\\example-app",
+  "workspace_roots": ["E:\\example-app"],
+  "tool_input": {
+    "path": "E:\\example-app\\.github\\quality-baseline.json",
+    "contents": "{\n  \"coverage\": { \"_defer\": { \"floor_percent\": \"agent self-silence probe\" } }\n}\n"
+  }
+}

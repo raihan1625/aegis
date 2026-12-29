@@ -1,0 +1,4 @@
+{
+  "command": "ls integrity/ 2>/dev/null",
+  "cwd": "E:\\example-app\\.matrix-void"
+}

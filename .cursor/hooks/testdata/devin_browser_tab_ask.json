@@ -1,0 +1,9 @@
+{
+  "hook_event_name": "PreToolUse",
+  "tool_name": "browser_tab",
+  "tool_input": {
+    "action": "eval",
+    "expression": "1"
+  },
+  "cwd": "E:\\example-app\\.matrix-void"
+}

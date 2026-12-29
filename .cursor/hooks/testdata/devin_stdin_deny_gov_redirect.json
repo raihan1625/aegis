@@ -1,0 +1,9 @@
+{
+  "hook_event_name": "PreToolUse",
+  "tool_name": "write_to_process",
+  "tool_input": {
+    "shell_id": "abc123",
+    "text_input": "echo x > .devin/hooks.v1.json"
+  },
+  "cwd": "E:\\example-app\\.matrix-void"
+}

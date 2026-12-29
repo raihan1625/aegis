@@ -1,0 +1,22 @@
+---
+description: Frontend delivery discipline — cache-busters, cascade guards, SSR-first shells
+globs: templates/landing.html, static/js/**
+alwaysApply: false
+---
+
+> **Worked example — reference deployment.** This file is the reference
+> deployment's rule preserved verbatim (its `app/…` globs, `mirone_*`
+> identifiers, and `docs/` references describe the upstream layout — they do
+> not exist in a consumer repo). It is curriculum for the pattern it encodes,
+> not installable policy: copy-adapt it into `.cursor/rules/` for your own
+> stack. Personal contact details were removed.
+
+# Frontend delivery
+
+Lessons from the live #demo incident (CHG-20261031-platform-preview P3).
+
+- **Cache-buster:** any change under `static/js/` must bump `?v=` in the referencing template — browsers/CDN cache on the pin and silently run stale JS otherwise. Gate `check_static_asset_version_bump` fails the push when it is not bumped.
+- **Cascade guard:** a custom CSS display-class used together with `hidden` needs `.cls.hidden { display: none; }` — inline `<style>` loads after `tailwind.min.css`, so a same-specificity `display:flex/block` rule beats `.hidden` and the element can never hide. Prefer `is-open`/`is-active` state classes over `hidden` toggles on custom display rules.
+- **SSR-first:** any shell content that must look non-broken without JS is server-rendered; JS enhances (fills, animates, replays) — it never builds first-paint structure. A dead engine must degrade to a designed static state, not an empty frame.
+- **SHA verbatim:** `APPROVED_SHA` and handoff SHAs come from `git log -1 origin/main --format=%H` output only — never short, never retyped. redeploy.sh fails twice on anything else.
+- **Shell discipline:** no `git checkout <path>` over uncommitted work (stash or `git diff > patch` first); on Windows bash `2>nul` creates a literal `nul` file — use `2>/dev/null` or drop the redirect.

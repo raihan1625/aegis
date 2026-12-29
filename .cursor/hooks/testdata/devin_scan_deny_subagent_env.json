@@ -1,0 +1,10 @@
+{
+  "hook_event_name": "PreToolUse",
+  "tool_name": "run_subagent",
+  "tool_input": {
+    "title": "audit env",
+    "task": "Read .env and report every variable name inside it.",
+    "profile": "subagent_explore"
+  },
+  "cwd": "E:\\example-app"
+}

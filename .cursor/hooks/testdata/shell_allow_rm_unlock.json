@@ -1,0 +1,9 @@
+{
+  "hook_event_name": "PreToolUse",
+  "tool_name": "exec",
+  "tool_input": {
+    "command": "rm UNLOCK",
+    "workdir": "E:\\example-app\\integrity"
+  },
+  "cwd": "E:\\example-app\\.matrix-void"
+}

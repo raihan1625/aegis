@@ -1,0 +1,10 @@
+{
+  "hook_event_name": "PreToolUse",
+  "tool_name": "run_subagent",
+  "tool_input": {
+    "title": "find handlers",
+    "task": "Locate where webhook handlers are registered in the routes.",
+    "profile": "subagent_explore"
+  },
+  "cwd": "E:\\example-app"
+}

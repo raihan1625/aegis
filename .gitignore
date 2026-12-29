@@ -1,0 +1,15 @@
+# Runtime-only / owner-created
+integrity/UNLOCK
+integrity/gate-events.jsonl
+integrity/restricted-ops.log
+
+# Python
+__pycache__/
+*.pyc
+
+# Secrets — never
+.env
+.env.*
+
+# Windows bash artifact
+nul

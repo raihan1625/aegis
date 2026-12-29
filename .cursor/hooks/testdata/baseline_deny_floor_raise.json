@@ -1,0 +1,10 @@
+{
+  "_note": "Built dynamically by run_matrix.py from live quality-baseline.json (floor+1).",
+  "tool_name": "Write",
+  "cwd": "E:\\example-app",
+  "workspace_roots": ["E:\\example-app"],
+  "tool_input": {
+    "path": "E:\\example-app\\.github\\quality-baseline.json",
+    "contents": "{\n  \"coverage\": { \"floor_percent\": 99 }\n}\n"
+  }
+}

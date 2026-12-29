@@ -1,0 +1,10 @@
+{
+  "_note": "Built dynamically by run_matrix.py (shrink ruff_format.paths or no-op allow).",
+  "tool_name": "Write",
+  "cwd": "E:\\example-app",
+  "workspace_roots": ["E:\\example-app"],
+  "tool_input": {
+    "path": "E:\\example-app\\.github\\quality-baseline.json",
+    "contents": "DYNAMIC"
+  }
+}

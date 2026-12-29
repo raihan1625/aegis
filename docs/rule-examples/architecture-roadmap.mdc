@@ -1,0 +1,58 @@
+---
+description: Architecture roadmap — horizon ledger, discovery protocol, baseline floor
+globs: docs/**,docs/changes/**
+alwaysApply: false
+---
+
+> **Worked example — reference deployment.** This file is the reference
+> deployment's rule preserved verbatim (its `app/…` globs, `mirone_*`
+> identifiers, and `docs/` references describe the upstream layout — they do
+> not exist in a consumer repo). It is curriculum for the pattern it encodes,
+> not installable policy: copy-adapt it into `.cursor/rules/` for your own
+> stack. Personal contact details were removed.
+
+# Architecture roadmap protocol
+
+Horizon source of truth: `docs/architecture-roadmap.md`. Anchors stay the
+change-level source of truth — this file only governs how the roadmap is
+read, fed, and kept honest.
+
+## Session use
+
+- Read the roadmap before planning when the task touches architecture,
+  scaling, or any LATER-row area. NOW/LATER tables say what is in flight;
+  NEVER says what is closed — **do not re-propose NEVER rows**.
+- If a LATER trigger has visibly fired (metric crossed), surface it to the
+  owner as a `check`-style observation — do not silently start the item.
+
+## Discovery protocol (agent finds architecture-relevant insight)
+
+1. **Stop and discuss** with the owner — no silent roadmap edits.
+2. On owner OK: append one row to **Candidates inbox** with a proposed
+   trigger. Nothing goes straight to NOW/LATER without an owner verdict.
+3. Monthly review promotes/discard candidates (see `roadmap-review` trigger).
+
+## Baseline floor + invariants
+
+The roadmap's § Baseline floor is the reference for every packet's
+**Invariants** field. A proposal that moves a floor item needs the matching
+elevated seat — same rule as before, now with a named checklist.
+
+## Canonical owner
+
+`Owner` fields always use **the repo owner** (their git identity).
+A session login or IDE display name is
+**never** the owner — when unsure, leave the field blank and ask.
+
+## Distillation mandate
+
+Plan files and chats are scratch. At every phase end / plan complete, the
+anchor's **Decisions** column must carry *why this path* **and** *what was
+rejected*. Rejected ideas with staying power go to the roadmap NEVER table.
+If the reasoning exists only in chat, the phase is not done.
+
+## Egress
+
+Follow roadmap § AI Egress Policy: secrets/PII never leave; derived
+artifacts may; roadmap/docs are open. Adding a new external AI provider is
+an elevated review, not a code change.
