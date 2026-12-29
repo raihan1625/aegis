@@ -79,6 +79,12 @@ Read **`DST/README-INSTALL.md` §2** and apply every row: `LIVE_MARKERS` /
 `.cursorrules` machine table, rule/skill path substitutions, testdata `cwd`
 values, workflow DB/app names, `redeploy.sh` rewrite-or-drop.
 
+**Ask the owner's preferred agent reply language** and apply it to the two
+spots named in the §2 language row (`aegis-short-command.mdc` §"Reply
+language", `docs/owner-collab-doctrine.md` §3). The kit ships the upstream
+owner's বাংলা লিপি preference as the default — it is a doctrine-text
+parameterization, not covered by the `example-app` sweep.
+
 Then run the leftover sweep from §2 — every `example-app` / `example_app`
 hit outside `reference/`, `AUDIT-*`, `README-INSTALL.md`, and
 `*example*` files is an unparameterized identity marker.

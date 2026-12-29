@@ -16,7 +16,7 @@ per work session, owner proceed per phase, each phase committed.
 
 | Item | Trigger |
 |------|---------|
-| ~~Genericization pass~~ — **done 2026-12-29** (CHG-20261229-genericization P1–P4: `mirone-*` → `aegis-*`, `example-app` placeholder family, domain rules → `docs/rule-examples/`); P5 plugin-packaging open | After v0.1 import verified — fired 2026-12-29 |
+| ~~Genericization pass~~ — **done 2026-12-29** (CHG-20261229-genericization P1–P4: `mirone-*` → `aegis-*`, `example-app` placeholder family, domain rules → `docs/rule-examples/`); P5 plugin-packaging **done** (consumer materialization verified 2026-12-29) | After v0.1 import verified — fired 2026-12-29 |
 | Measurement report — "do the gates prevent enough defects to justify the time they eat" (same-task stock vs governed defect-escape comparison) | ≥30 days of `gate-events.jsonl` data — trigger already armed in MirOne Standing backlog |
 | MCP plugin / Devin Marketplace listing | Measurement report published |
 | Founder dossier full write | Owner supplies/verifies artifact links per `docs/founder/outline.md` |

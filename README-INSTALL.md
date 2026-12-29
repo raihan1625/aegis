@@ -63,6 +63,10 @@ ratchet is the only layer an agent cannot disarm.
 - `git init` done (hooks call `git log`/`git show`; they degrade gracefully
   before the first commit, but the baseline revert needs a real HEAD).
 - Python ≥ 3.10 for the hook scripts (`str | None` unions).
+- **Windows local plugin install** (`devin plugins install --local .`):
+  needs symlink privilege — enable Developer Mode (Settings → For
+  developers) or run the install elevated once. A directory-junction
+  fallback does not work; the installer calls `symlink()` unconditionally.
 
 ### 1. Copy the tree into your repo root
 
@@ -89,6 +93,7 @@ first use — leftover Aegis markers silently misclassify machines.
 | `.cursor/hooks/testdata/*.json` | `cwd` values: local fixtures → your path; live fixtures → your `LIVE_MARKERS` value (or keep `/var/www/example-app` if you keep that marker) |
 | `.github/workflows/pytest.yml` | DB name, `FLASK_APP`, `scripts/*.sh` exec-bit list, `--cov` target |
 | `scripts/redeploy.sh` | Heavy: rewrite for your server (or drop + remove from the live allowlist) |
+| `.cursor/rules/aegis-short-command.mdc`, `docs/owner-collab-doctrine.md` | Working language — the kit ships the upstream owner's **বাংলা লিপি** reply rule (§"Reply language" / §3). Rewrite both spots for your preferred agent reply language. Not covered by the `example-app` sweep — a doctrine-text choice, not an identity marker |
 
 Fast discovery of leftovers:
 
