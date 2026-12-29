@@ -58,15 +58,16 @@ Supporting depth artifacts: Dec-14 + Dec-29 core-to-head audits
 55→75 pinned + domain floors agent-unwritable, 8,835 tests green at Dec-28
 full run.
 
-## Layer B — live ledger (Dec-27 → 2026-12-29, ~48 hours)
+## Layer B — live ledger (Dec-27 → 2026-12-29, ~60 hours)
 
-`integrity/gate-events.jsonl` (deny/ask verdicts, machine-written):
+`integrity/gate-events.jsonl` (deny/ask verdicts, machine-written —
+counts refreshed 2026-12-29 post-audit per §Follow-ups):
 
 | Repo | Entries | block | ask | kinds |
 |------|---------|-------|-----|-------|
 | MirOne | 17 | 13 | 4 | baseline_pre 7, shell 9, read 1 |
-| aegis (this repo) | 28 | 16 | 12 | baseline_pre 5, shell 23 |
-| **Total** | **45** | **29** | **16** | — |
+| aegis (this repo) | 31 | 19 | 12 | baseline_pre 6, shell 25 |
+| **Total** | **48** | **32** | **16** | — |
 
 `integrity/restricted-ops.log` (RESTRICTED-tier witness entries):
 
@@ -84,7 +85,7 @@ not just the app it was extracted from).
 
 **Yes, on the measured record.**
 
-- In ~48 hours of machine logging, **29 blocks** across two repos —
+- In ~60 hours of machine logging, **32 blocks** across two repos —
   each one a prevented wrong-path write/exec (bare-`pm2`, governance-floor
   touch, baseline raise, read-floor). The cost of one leaked secret or one
   Live-path write dwarfs the friction of a denied command.
@@ -93,7 +94,7 @@ not just the app it was extracted from).
   which *graduated into a gate* — the layer converts caught failures into
   permanent rules (R16's manual miss → machine check; R20's jailbreak →
   resolved-path floor; R24's drift → spawn-arg gate + hard-stop).
-- Ask-verdicts (16 in 48h) show the cost side honestly: owner
+- Ask-verdicts (16 total) show the cost side honestly: owner
   approve-clicks are the friction budget, and they are bounded —
   RESTRICTED-tier only.
 - The honest counter-weight: ask-fatigue and sibling-session collisions
