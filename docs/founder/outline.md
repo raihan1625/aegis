@@ -14,11 +14,16 @@ buyer). Partnerships formalizes last.
 | # | Claim | Artifact to link | Status |
 |---|-------|------------------|--------|
 | 1 | Non-technical background (commerce, no CS/engineering training) | owner's own statement — needs owner's written account | owner input needed |
-| 2 | Zero code knowledge at project start | first commit date + early commit history in the MirOne repo (`git log --reverse`) | artifact exists — link needed |
-| 3 | ~8-month building journey | commit timeline + ~114 archived plan anchors (`docs/changes/_archive/`) | artifact exists — link needed |
-| 4 | ~3 months on Devin runtime | `sessions.db` history / Devin session records | artifact exists — link needed |
-| 5 | Running a real production merchant platform | live deployment evidence (deployment records, not merchant identity) | artifact exists — neutral labels only |
-| 6 | Built the governance layer this repo ships | risk register evolution trail, blueprint manifest history, UNLOCK-window audit trail in `docs/ops/agent-ops-risk-register.md` | artifact exists — link needed |
+| 2 | Zero code knowledge at project start | first commit `535e6817` (2026-05-19) + early commits (`git -C <mirone-repo> log --reverse --format="%h %ad %s" --date=short` — 507f3b15, c8e0765e show config-level work, not code authorship) | evidence linked |
+| 3 | ~8-month building journey | measured: 2026-05-19 → 2026-12-29 = **224 days ≈ 7.4 months**; 3,650 commits on `main`; 323 archived plan anchors (`docs/changes/_archive/*plan*.md`) | evidence linked |
+| 4 | ~3 months on Devin runtime | measured: `sessions.db` (`%APPDATA%\Devin\cli\sessions.db`) — 909 sessions, first ≈2026-10-15 → 2026-12-29 (**~75 days ≈ 10.5 weeks**); 849 sessions on `E:\Project-1`; 670k+ message nodes | evidence linked |
+| 5 | Running a real production merchant platform | live deployment evidence (deployment records, not merchant identity) — spec: owner collects `sudo -u <app> pm2 status` + `git log -1 origin/main` paste via Live allowlist, neutral labels | owner collects via allowlist |
+| 6 | Built the governance layer this repo ships | `docs/ops/agent-ops-risk-register.md` (incident → gate evolution trail) + `integrity/manifest.sha256` (self-integrity) + UNLOCK-window protocol (`aegis-agent-security.mdc`) + `git log` of the aegis repo | evidence linked |
+
+> **Measured-figure corrections (verified 2026-12-29, per board guard):**
+> journey ~8-month → **224 days ≈ 7.4 months**; archived plan anchors ~114 →
+> **323**; Devin runtime ~3 months → **~75 days ≈ 10.5 weeks**. Publish the
+> measured values, not the rounded ones.
 | 7 | E-commerce business context (failure + running operation) | owner's own statement | owner input needed |
 | 8 | Country/context (Bangladesh, global-south proof point) | owner's own statement | owner input needed |
 
