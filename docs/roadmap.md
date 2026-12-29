@@ -20,7 +20,8 @@ per work session, owner proceed per phase, each phase committed.
 | Measurement report — "do the gates prevent enough defects to justify the time they eat". **Revised 2026-12-29** (owner decision): instrumentation landed 2026-12-28, so a pure `gate-events.jsonl` accrual gate would wait ~30 days for *quiet-period* data while Dec (highest-velocity month) already holds the evidence in dated commit-anchored artifacts → **two-layer report**: Layer A retro-mine of Nov-28→Dec-28 documented interception cases (risk register, archived anchors, audits) + Layer B live `gate-events.jsonl` ledger through report date. | ~~≥30 days of `gate-events.jsonl` data~~ → report compiles from retro-mine + live ledger (MirOne Standing backlog trigger item to be updated on next touch) |
 | MCP plugin / Devin Marketplace listing | Measurement report published |
 | Founder dossier full write | Owner supplies/verifies artifact links per `docs/founder/outline.md` |
-| Public repo + Cognition contact (artifact-first, per board R-2) | Measurement report + dossier ready |
+| ~~Public repo~~ — **done 2026-12-29**: `github.com/raihan1625/aegis` public (private-first → rendered review → flip; review pass caught + fixed one inflated figure before exposure); tag `v0.1.0` | — |
+| Cognition contact / marketplace PR (artifact-first, per board R-2) | Repo public — done; PR = `plugins/aegis/.devin-plugin/plugin.json` wrapper pinned to reviewed full-SHA |
 | Advisor-layer doctrine (dual-voice checkpoint role) | Owner names direction — **MirOne backlog item, not Aegis** |
 
 ## Inversion milestone (named per board R-3)
