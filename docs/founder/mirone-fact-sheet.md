@@ -98,6 +98,15 @@ agent would otherwise do:
 8. **Concurrent agents collide.** Two owner-spawned sessions on one
    worktree race each other's diffs — sibling serialization is a
    documented ceiling, not an assumption. *(R17/R18)*
+9. **The model silently swapped.** A runtime downgrades or swaps the
+   model mid-flight and the agent works on unaware — session-context
+   probes now verify model identity and warn on drift; chained spawns
+   are gated to a declared model. *(R24; matrix cases C10–C14, W1c)*
+10. **The governed files get quietly rewritten.** Rules, manifests, and
+    quality floors are exactly what a corner-cutting agent edits to make
+    its own job easier — the sealed surface is deny-by-default and only
+    opens inside an owner-created UNLOCK window. *(R20; manifest seal
+    + two-tier governance)*
 
 ## 7. Case-study port decision
 

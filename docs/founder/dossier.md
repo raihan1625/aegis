@@ -10,7 +10,9 @@
 
 A 28-year-old in Bangladesh with a fashion-design degree and no programming
 training caught his AI tools lying to him — and responded by building the
-governance layer that now keeps autonomous agents honest. That layer is
+governance layer that now keeps autonomous agents honest — what the agent
+does, which model it's doing it with, and which files it may never
+rewrite. That layer is
 Aegis: extracted from a live production SaaS, documented for 7.4 months in
 3,650 commits, and now public at
 [github.com/raihan1625/aegis](https://github.com/raihan1625/aegis).
@@ -101,9 +103,11 @@ governance method over the agents building all of it.
 
 Aegis is the governance layer pulled out of that production system and
 genericized into a portable kit: deterministic tool gates, a deny-floor the
-agent cannot edit without an owner window, evidence packs for every change,
-plan anchors, a self-integrity manifest, and a CI quality ratchet — dual-
-runtime (Cursor + Devin), model-agnostic, MIT-clean provenance.
+agent cannot edit without an owner window, model-identity checks that
+catch a silent downgrade or mid-flight swap, evidence packs for every
+change, plan anchors, a self-integrity manifest sealing the governed files
+themselves, and a CI quality ratchet — dual-runtime (Cursor + Devin),
+model-agnostic, MIT-clean provenance.
 
 The differentiator is the origin: this was not designed on paper. It was
 built by the person being governed's counterparty — the human who kept
