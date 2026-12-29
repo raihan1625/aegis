@@ -22,6 +22,11 @@ Layer 4  Process + CI      docs/changes/*-plan.md anchors · handoff template ·
 Layer 3 is the only layer that can `block` inside a session. Layer 4's CI
 ratchet is the only layer an agent cannot disarm.
 
+> **Enforcement scope:** these gates are enforced once materialized into
+> your repo at project level. Hooks delivered *through* a plugin channel
+> would be fail-open per platform docs — which is why install writes them
+> into your repo instead.
+
 ## File map
 
 | Path | Role |
@@ -42,7 +47,7 @@ ratchet is the only layer an agent cannot disarm.
 | `AGENTS.md`, `.agent.md`, `.cursorrules` | Pointer files (all defer to `.cursor/rules/`) |
 | `docs/` | evidence-pack-template, enterprise-change-workflow, domain-ownership, changes/ anchor system, live-ops, risk register |
 | `.github/quality-baseline.json` | **starter** (all empty, floor 0) — ratchet starts here |
-| `.github/quality-baseline.mirone-example.json` | Real Aegis baseline — reference for the schema |
+| `.github/quality-baseline.mirone-example.json` | Real MirOne baseline — worked-example schema reference (reference deployment) |
 | `tests/baseline-tenant-scope.json` | **optional, owner-created** tenant-scope ratchet baseline — agent writes denied by design (owner seeds it); matrix skips ratchet cases when absent |
 | `.github/workflows/pytest.yml` | CI parity reference (tailor to your stack) |
 | `scripts/redeploy.sh`, `post_deploy_smoke.sh` | APPROVED_SHA deploy discipline reference |

@@ -72,3 +72,32 @@ public — shipping does not wait on marketplace acceptance.
 Distribution is GitHub-centric → vulnerability reporting via **GitHub
 Security Advisories** (draft advisory / private reporting button). No
 personal contact address. Landed in `SECURITY.md` this phase (E8).
+
+## Appendix — App Developer Terms review record (2026-12-29)
+
+`cognition.com/legal/app-terms` (last updated 2026-11-13) read in full.
+Key obligations a Published App accepts:
+
+- **Review cooperation (1.7):** respond to Cognition security questions
+  within **10 business days**; provide docs/test env on request.
+- **No misrepresentation (3.1):** submission and listing info must be
+  accurate — the install skill's repo-materialization must be described
+  upfront (it is).
+- **Developer indemnity (7.1) + liability cap (7.5):** developer
+  indemnifies Cognition for IP/legal/data/user claims; aggregate
+  liability capped at $50,000 each way (excluded claims aside).
+- **Mandatory arbitration (8.2):** AAA ICDR expedited rules, **New York**,
+  English; jury trial waived; informal resolution first (8.1).
+- **No implied endorsement (4.2):** marketing may not claim
+  Cognition-verified/approved — dossier language stays "independently
+  developed".
+- **Terms changes (9.1):** 30-day email notice for material changes;
+  keeping the App listed = acceptance.
+- **Security/privacy (§2):** attestation duties attach only if the App
+  handles user credentials/sensitive data — aegis ships a static
+  file-bundle (no API, no credentials), so most of §1.2/1.3/2.4 is
+  inapplicable.
+
+Verdict: **no blocker.** Accepted cost = personal indemnity + NY
+arbitration + the 10-day response duty. Board action item #3 (read terms
+before marketplace PR) satisfied as of 2026-12-29.

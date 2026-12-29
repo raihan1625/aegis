@@ -17,7 +17,7 @@ per work session, owner proceed per phase, each phase committed.
 | Item | Trigger |
 |------|---------|
 | ~~Genericization pass~~ — **done 2026-12-29** (CHG-20261229-genericization P1–P4: `mirone-*` → `aegis-*`, `example-app` placeholder family, domain rules → `docs/rule-examples/`); P5 plugin-packaging **done** (consumer materialization verified 2026-12-29) | After v0.1 import verified — fired 2026-12-29 |
-| Measurement report — "do the gates prevent enough defects to justify the time they eat" (same-task stock vs governed defect-escape comparison) | ≥30 days of `gate-events.jsonl` data — trigger already armed in MirOne Standing backlog |
+| Measurement report — "do the gates prevent enough defects to justify the time they eat". **Revised 2026-12-29** (owner decision): instrumentation landed 2026-12-28, so a pure `gate-events.jsonl` accrual gate would wait ~30 days for *quiet-period* data while Dec (highest-velocity month) already holds the evidence in dated commit-anchored artifacts → **two-layer report**: Layer A retro-mine of Nov-28→Dec-28 documented interception cases (risk register, archived anchors, audits) + Layer B live `gate-events.jsonl` ledger through report date. | ~~≥30 days of `gate-events.jsonl` data~~ → report compiles from retro-mine + live ledger (MirOne Standing backlog trigger item to be updated on next touch) |
 | MCP plugin / Devin Marketplace listing | Measurement report published |
 | Founder dossier full write | Owner supplies/verifies artifact links per `docs/founder/outline.md` |
 | Public repo + Cognition contact (artifact-first, per board R-2) | Measurement report + dossier ready |

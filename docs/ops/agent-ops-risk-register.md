@@ -776,7 +776,8 @@ owner decision or Live-side step, not agent code.
   new rows); manifest regen → identical (skills + genericize not
   manifest-covered); `sha256sum -c` 12/12.
 
-**Note on archived acceptance checklists:** ~114 archived anchors carried
+**Note on archived acceptance checklists:** 108 of 323 archived anchors
+(measured 2026-12-29, `rg -l "^\- \[ \]" docs/changes/_archive/`) carried
 unchecked owner-side acceptance rows (`APPROVED_SHA`, live smokes, Matrix
 Publish Live) at archive time — presumed resolved or stale history, preserved
 in `_archive/` verbatim. If a specific ship's deploy state is in doubt, check
