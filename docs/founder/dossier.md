@@ -119,7 +119,8 @@ real output, a dated risk register of the agent's own failure modes, a
 session-context injector that re-measures the world (chat depth, standing
 backlog, model identity) on every session start, a self-integrity
 manifest sealing the governed files themselves, and a CI quality ratchet
-— dual-runtime (Cursor + Devin), model-agnostic, MIT-clean provenance.
+— dual-runtime (Cursor + Devin), model-agnostic, Apache-2.0-clean
+provenance.
 
 The differentiator is the origin: this was not designed on paper. It was
 built by the person being governed's counterparty — the human who kept
