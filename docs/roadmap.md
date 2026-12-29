@@ -21,7 +21,7 @@ per work session, owner proceed per phase, each phase committed.
 | MCP plugin / Devin Marketplace listing | Measurement report published |
 | Founder dossier full write | Owner supplies/verifies artifact links per `docs/founder/outline.md` |
 | ~~Public repo~~ — **done 2026-12-29**: `github.com/raihan1625/aegis` public (private-first → rendered review → flip; review pass caught + fixed one inflated figure before exposure); tag `v0.1.0` | — |
-| Cognition contact / marketplace PR (artifact-first, per board R-2) | Repo public — done; PR = `plugins/aegis/.devin-plugin/plugin.json` wrapper pinned to reviewed full-SHA |
+| Cognition contact / marketplace PR — **opened 2026-12-29**: `CognitionAI/devin-marketplace` PR #423 (wrapper `plugins/aegis` pinned `7e92684`, `source: url`; validate `--fix`+`--fetch` green locally; CI awaits first-time-contributor approval) | Cognition review/merge |
 | Advisor-layer doctrine (dual-voice checkpoint role) | Owner names direction — **MirOne backlog item, not Aegis** |
 
 ## Inversion milestone (named per board R-3)
