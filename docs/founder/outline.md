@@ -22,11 +22,16 @@ buyer). Partnerships formalizes last.
 
 | 7 | E-commerce business context (failure + running operation) | owner statement (2026-12-29): family garments business; own e-commerce `mironebd.com` since late 2023; massive 2026 downturn → decided to build the fix himself ("learns from problems from the very beginning") | evidence linked (owner account) |
 | 8 | Country/context (Bangladesh, global-south proof point) | owner statement (2026-12-29): Bangladesh, lower-middle-income business family; solo builder — "Me + my real online e-commerce + business failure experience + different platform AIs — no human or extra entity support" | evidence linked (owner account) |
+| 9 | Platform app-review approvals | **Meta:** `docs/changes/CHG-20261104-premarketing-readiness-plan.md` — `pages_messaging`+`pages_manage_metadata` = **Advanced access** ✅ (2026-11-05), 4 scopes under review at that date. **TikTok/Google:** owner-stated; pipelines in production (`tiktok_business_service.py`, YouTube posting) | partial — Meta repo-documented, others owner-stated |
+| 10 | Second production codebase under the same governance method (PHP/WP theme powering mironebd.com) | `E:\mironebdcustomtheme`: own `AGENTS.md` contract + `docs/` evidence pack (CHG-20261112) + tracking audit + git baseline `b277c7b`; `docs/founder/mironebd-theme-fact-sheet.md`; 31 Devin sessions (2026-10-28→12-27); v1.9.38 | evidence linked |
+| 11 | Business pipeline: storefront → bridge → SaaS | `scripts/wp/mirone-woo-courier-bridge.php` v1.8.4 header (courier meta → WC REST → MirOne OMS); fact sheet §6 | evidence linked |
+| 12 | MirOne AI depth (app + admin + Feature Control layers) | `app/`: 17 route / 181 service / 13 task modules; `docs/system-feature-control-workflow.md` (4 plans, Redis publish matrix, `ads_ai_credits` BDT wallet dual-quota); `docs/founder/mirone-fact-sheet.md` | evidence linked |
 
 > **Measured-figure corrections (verified 2026-12-29, per board guard):**
 > journey ~8-month → **224 days ≈ 7.4 months**; archived plan anchors ~114 →
-> **323**; Devin runtime ~3 months → **~75 days ≈ 10.5 weeks**. Publish the
-> measured values, not the rounded ones.
+> **323**; Devin runtime ~3 months → **~75 days ≈ 10.5 weeks**; app scale
+> 18/182/14 → **17 routes / 181 services / 13 task modules** (fresh recount
+> on `origin/main`). Publish the measured values, not the rounded ones.
 
 ## Framing note (from board)
 
