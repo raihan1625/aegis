@@ -13,7 +13,7 @@ a strong team. The project's architecture therefore makes the product
 |-------|----------------------------------|
 | Time-in-production scar catalog (risk register R1–R25+, growing) | Failure knowledge is a product of elapsed time under real load — a team can design gates but cannot know *which* gates without the failures |
 | Cross-runtime neutrality (Cursor + Devin adapters, one `decide()` core) | A vendor's internal governance is first-party and single-runtime — a self-audit. A neutral third-party layer is structurally more credible to enterprise buyers, like external audit vs internal review |
-| Living reference deployment | A merchant-facing product running governed agents for ~1 year — evolved under fire vs designed on paper |
+| Living reference deployment | A merchant-facing product running governed agents for ~7 months — evolved under fire vs designed on paper |
 
 ## Product principles (disproof-first)
 

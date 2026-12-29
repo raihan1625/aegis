@@ -10,7 +10,7 @@ maintainer would actually merge.
 Status: **v0.1 — extraction in progress** (founding + kit import).
 Origin: extracted from a live production deployment — a merchant-facing AI
 platform that has run governed agent workflows on real engineering work for
-over a year. The scar corpus (observed failure catalog) ships with the kit.
+over seven months. The scar corpus (observed failure catalog) ships with the kit.
 
 ## Architecture (4 layers, weakest → strongest)
 

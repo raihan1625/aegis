@@ -5,7 +5,7 @@ every claim tagged `[repo]` (verified inside the MirOne codebase) or `[web]`
 (public source) or `[inferred]` (reasoned, not directly measured).
 
 **Context:** MirOne — a production merchant-AI platform at `E:\Project-1` —
-has run a governance layer on top of AI coding agents for ~1 year. The board
+has run a governance layer on top of AI coding agents for ~7 months. The board
 met to decide whether that layer could become a standalone product ("GovDevin
 → Aegis") positioned as a helper for Cognition's announced direction (agent
 teams, proactive engineering, security agents, FrontierCode).
@@ -27,8 +27,8 @@ SAML/OIDC, RBAC, model/command allowlists, audit log + exports + API
 | Org-level controls | Change-level discipline — evidence packet, plan anchor, blast-radius triage, push ratchets |
 | FrontierCode measures merge-worthiness | This stack is the machine that *produces* mergeable output |
 
-**Second wedge — scar corpus:** `agent-ops-risk-register.md` R1–R25 = ~1
-year of production-observed agent-ops failure modes `[repo]` (quota death,
+**Second wedge — scar corpus:** `agent-ops-risk-register.md` R1–R25 = ~7
+months of production-observed agent-ops failure modes `[repo]` (quota death,
 mid-flight model drift, sibling-session collision, custom-label gate
 evasion). Not obtainable from a lab benchmark.
 
