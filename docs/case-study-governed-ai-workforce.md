@@ -156,6 +156,8 @@ wrote the code. Governance made it production-grade.
 ---
 
 *Written by a non-coder merchant running a production SaaS through governed
-AI agents — [mirone.online](https://mirone.online). The automated decision
+AI agents — [mirone.online](https://mirone.online). The governance layer
+described here ships as the open-source kit
+[Aegis](https://github.com/raihan1625/aegis). The automated decision
 matrix and the agent-ops risk register behind this story are available to
 serious readers on request.*
