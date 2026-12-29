@@ -65,6 +65,14 @@ production use" — not "approved by all three platforms."
 - **Eval report** (`eval/report.py`): scores advice-outcome accuracy;
   pending/insufficient rows **never soften the ratio**
 - **Risk register**: 25 dated agent-process failure modes (R1–R25)
+- **Self-observing at runtime** (verified live in `E:\aegis`,
+  2026-12-29): `integrity/gate-events.jsonl` logs every gate verdict —
+  30 events on the aegis ledger, including **2 blocks fired by the
+  session compiling this sheet** (piped gov-path command + sealed-write
+  attempt); `restricted-ops.log` holds 5 owner-ask decisions;
+  `[SESSION CONTEXT]` injection re-measures chat depth, model identity,
+  and standing backlog on every session start — the layer reads its own
+  telemetry and feeds it back
 
 ## 6. Scenario bank — owner-vs-agent failures as user-facing scenarios
 

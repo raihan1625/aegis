@@ -77,9 +77,12 @@ Measured, not claimed:
   evidence-pack → owner-proceed → verify pipeline
 - **849 Devin sessions** on the MirOne repo alone in ~75 days (910 across
   all workspaces, Oct 15 → Dec 29)
-- The governance plane he built now **logs its own verdicts**: in its first
-  ~48 hours of machine logging it recorded 45 gate events — 29 blocks,
-  16 owner-approve asks — across the two repos where it runs
+- The governance plane he built now **observes itself**: a machine ledger
+  logs every gate verdict (45 events — 29 blocks, 16 owner-approve asks —
+  in its first ~48 hours across the two repos where it runs, and still
+  accruing), session context is re-measured and re-injected on every chat
+  start, and each real catch is converted into a dated permanent rule —
+  the layer learns at runtime, not just enforces
 
 His team, in his words: "Me + my real online e-commerce + business failure
 experience + different platform AIs — no human or extra entity support I
@@ -113,9 +116,10 @@ agent cannot edit without an owner window, model-identity checks that
 catch a silent downgrade or mid-flight swap, evidence packs for every
 change, plan anchors, truth registers that audit rendered claims against
 real output, a dated risk register of the agent's own failure modes, a
-self-integrity manifest sealing the governed files themselves, and a CI
-quality ratchet — dual-runtime (Cursor + Devin), model-agnostic,
-MIT-clean provenance.
+session-context injector that re-measures the world (chat depth, standing
+backlog, model identity) on every session start, a self-integrity
+manifest sealing the governed files themselves, and a CI quality ratchet
+— dual-runtime (Cursor + Devin), model-agnostic, MIT-clean provenance.
 
 The differentiator is the origin: this was not designed on paper. It was
 built by the person being governed's counterparty — the human who kept
