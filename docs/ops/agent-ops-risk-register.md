@@ -756,7 +756,7 @@ owner decision or Live-side step, not agent code.
   backticked deploy-user forms fixed; manifest regen → identical
   (skills files are not manifest-covered); `sha256sum -c` 12/12 +
   matrix 125/125 green.
-- [ ] **`.devin/skills/` title residue (G-P3 editorial gap)** — the P3
+- [x] **`.devin/skills/` title residue (G-P3 editorial gap)** — the P3
   class-confusion fix landed only on `.cursor/skills/`: the `.devin/skills/`
   twins `aegis-live-incident` / `aegis-live-redeploy` still title the Live
   product as "Aegis" ("Live Aegis incident triage" / "Live Aegis redeploy")
@@ -769,6 +769,12 @@ owner decision or Live-side step, not agent code.
   (`.devin/skills/mirone-*/SKILL.md`) to `EDITORIAL_FILES` in
   `scripts/genericize.py` so `--check` stays green after the fix, then
   regenerate `integrity/manifest.sha256`.
+  **Landed 2026-12-29 (UNLOCK window):** `description` + H1 fixed in both
+  `.devin/skills/aegis-live-*/SKILL.md` (now `example-app`, matching the
+  `.cursor` twins); both source rels added to `EDITORIAL_FILES`;
+  `--check` → 0 unexplained drift (23 declared-editorial, incl. the two
+  new rows); manifest regen → identical (skills + genericize not
+  manifest-covered); `sha256sum -c` 12/12.
 
 **Note on archived acceptance checklists:** ~114 archived anchors carried
 unchecked owner-side acceptance rows (`APPROVED_SHA`, live smokes, Matrix

@@ -1,7 +1,7 @@
 ---
 name: aegis-live-incident
 description: >-
-  Live Aegis incident triage: allowlisted terminal only (pm2/logs/health/git),
+  Live example-app incident triage: allowlisted terminal only (pm2/logs/health/git),
   then Evidence Pack + Local fix plan. Use on /var/www/example-app when the owner
   says incident, live check, analyze, dekho, issue, bug, log, or logs — not for
   code edits.
@@ -17,7 +17,7 @@ permissions:
     - notebook_edit
 ---
 
-# Aegis live incident (terminal → Local plan)
+# example-app live incident (terminal → Local plan)
 
 ## Confirm machine
 

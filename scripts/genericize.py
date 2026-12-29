@@ -160,6 +160,9 @@ EDITORIAL_FILES: tuple[str, ...] = (
     # P3 editorial: skill titles name the deployed product, not the kit brand.
     ".cursor/skills/mirone-live-incident/SKILL.md",
     ".cursor/skills/mirone-live-redeploy/SKILL.md",
+    # Same title fix applied in the sealed .devin/ twins (UNLOCK 2026-12-29).
+    ".devin/skills/mirone-live-incident/SKILL.md",
+    ".devin/skills/mirone-live-redeploy/SKILL.md",
     # P2 editorial: C6 fixture inlined (testdata/fake_ws runtime cwd).
     ".cursor/hooks/run_matrix.py",
     # P3 editorial: PII removal + rule-examples refs + non-shipped doc links.

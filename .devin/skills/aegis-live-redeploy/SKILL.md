@@ -1,7 +1,7 @@
 ---
 name: aegis-live-redeploy
 description: >-
-  Live Aegis redeploy and PM2 ops as user example-app only. Use when the owner
+  Live example-app redeploy and PM2 ops as user example-app only. Use when the owner
   says redeploy, deploy, pull, health, pm2, log, or logs on Live
   (/var/www/example-app).
 allowed-tools:
@@ -18,7 +18,7 @@ triggers:
   - user
 ---
 
-# Aegis live redeploy
+# example-app live redeploy
 
 ## Do
 
