@@ -10,9 +10,10 @@
 
 A 28-year-old in Bangladesh with a fashion-design degree and no programming
 training caught his AI tools lying to him — and responded by building the
-governance layer that now keeps autonomous agents honest — gating what
-the agent does, verifying which model it actually runs on, and sealing
-the governed files until an owner opens the window. That layer is
+governance layer that now keeps autonomous agents honest — and honest
+here means more than gates on tool calls: evidence before work counts,
+checks that catch confident lies, and a floor the agent can't rewrite
+without an owner window. That layer is
 Aegis: extracted from a live production SaaS, documented for 7.4 months in
 3,650 commits, and now public at
 [github.com/raihan1625/aegis](https://github.com/raihan1625/aegis).
@@ -96,7 +97,10 @@ maintained across 31 agent sessions under its own operating contract.
 A different stack, the same discipline: the theme repo carries its own
 invariant list, evidence packs, and dated scar-tissue rules (an eventID
 mandate born of a real double-counting incident; a layered fake-order
-guard born of a real bot attack). A self-updating bridge plugin feeds the
+guard born of a real bot attack). It carries no runtime hooks at all —
+contract, evidence, and release gate do the whole job — which is the
+point: the method is the product; hooks are only where it gets teeth.
+A self-updating bridge plugin feeds the
 store's courier data into MirOne AI, which runs the marketing, inbox, and
 order-ops automation above it — storefront → bridge → SaaS, with one
 governance method over the agents building all of it.
@@ -107,9 +111,11 @@ Aegis is the governance layer pulled out of that production system and
 genericized into a portable kit: deterministic tool gates, a deny-floor the
 agent cannot edit without an owner window, model-identity checks that
 catch a silent downgrade or mid-flight swap, evidence packs for every
-change, plan anchors, a self-integrity manifest sealing the governed files
-themselves, and a CI quality ratchet — dual-runtime (Cursor + Devin),
-model-agnostic, MIT-clean provenance.
+change, plan anchors, truth registers that audit rendered claims against
+real output, a dated risk register of the agent's own failure modes, a
+self-integrity manifest sealing the governed files themselves, and a CI
+quality ratchet — dual-runtime (Cursor + Devin), model-agnostic,
+MIT-clean provenance.
 
 The differentiator is the origin: this was not designed on paper. It was
 built by the person being governed's counterparty — the human who kept
