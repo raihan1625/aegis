@@ -86,6 +86,11 @@ inject — note in every handoff.
 - Owner-side steps remaining: `devin plugins install --local .` smoke +
   scratch-clone materialization verify; repo-public + marketplace PR are
   roadmap-gated (measurement report first).
+- Install smoke **done 2026-12-29**: `devin plugins install --local -y .`
+  (elevated once — Windows symlink privilege; junction fallback fails,
+  installer calls symlink() unconditionally). `plugins info aegis` shows
+  5 skills + AGENTS.md rule, no hooks (board design). Scratch consumer
+  repo prepared at `E:\scratch\consumer-sim` — materialization test next.
 
 ## Not run yet (cumulative)
 
