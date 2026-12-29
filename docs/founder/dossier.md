@@ -10,9 +10,9 @@
 
 A 28-year-old in Bangladesh with a fashion-design degree and no programming
 training caught his AI tools lying to him — and responded by building the
-governance layer that now keeps autonomous agents honest — what the agent
-does, which model it's doing it with, and which files it may never
-rewrite. That layer is
+governance layer that now keeps autonomous agents honest — gating what
+the agent does, verifying which model it actually runs on, and sealing
+the governed files until an owner opens the window. That layer is
 Aegis: extracted from a live production SaaS, documented for 7.4 months in
 3,650 commits, and now public at
 [github.com/raihan1625/aegis](https://github.com/raihan1625/aegis).
