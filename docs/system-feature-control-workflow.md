@@ -1,5 +1,11 @@
 # System Master Feature Control — Workflow & Function Map
 
+> **⚠ Reference-deployment artifact.** This is the upstream MirOne SaaS's
+> Feature Control spec — kept in this repo as evidence of the governed
+> domain model, **not** part of the Aegis kit surface. Do not follow its
+> paths/keys in a consumer repo; for the kit's own docs start at
+> `docs/README.md`. (Audit G-09 disposition, 2026-12-29.)
+
 > **Status:** Phase 2 complete · OmniAds AI (Phase 2.5) live at `/ai_ads_control` · DB migration `g7h8i9j0k1l2`  
 > **Last publish:** Run `python scripts/setup_feature_control_db.py` or admin **Publish Live**
 
