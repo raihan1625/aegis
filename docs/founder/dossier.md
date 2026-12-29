@@ -1,8 +1,7 @@
 # Founder dossier — Mir Md Raihan / Aegis
 
-> **Status: DRAFT for owner review (2026-12-29).** Every number below maps to
+> **Status: owner-signed (2026-12-29).** Every number below maps to
 > a checkable artifact in `docs/founder/outline.md` — nothing else is claimed.
-> Not for external use until owner sign-off.
 
 ---
 
