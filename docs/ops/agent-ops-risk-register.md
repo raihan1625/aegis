@@ -788,7 +788,7 @@ here):
   `docs/ops/marketplace-listing.md`.
   **Trigger: maintainer comment or merge** → act per runbook (same-day
   response; keep the pin current).
-- [ ] **`.devin/` substring floor seals user-global paths (over-deny,
+- [x] **`.devin/` substring floor seals user-global paths (over-deny,
   learned 2026-12-30)** — `common.py` `"/.devin/" in rel` fires on any
   path containing `.devin/` anywhere on the machine, including
   `C:\Users\ABC\.devin\plans\` (the Devin plan-file store). Observed
@@ -804,6 +804,13 @@ here):
   substring checks to repo-resolved paths (under-root only) or exempt
   the user-home `.devin` dir; regenerate `integrity/manifest.sha256` +
   a matrix case covering the exempted path.
+  **Landed 2026-12-31 (pipeline, MirOne `6b3936f7` → blueprint →
+  transform):** `is_governance_path` keeps the full surface-name floor
+  (under-root, `../`-escaped, raw-fallback all still deny); sole
+  carve-out `Path.home()/.devin/` on the normalized absolute path.
+  F1–F4 cases pin both directions (125 → 129 green here; 128 → 132 on
+  MirOne). First forward-direction rule-6 sync — `--check` showed
+  exactly this fix as the only drift, then 0 after landing.
 
 **Note on archived acceptance checklists:** 108 of 323 archived anchors
 (measured 2026-12-29, `rg -l "^\- \[ \]" docs/changes/_archive/`) carried

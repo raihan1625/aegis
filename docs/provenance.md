@@ -10,6 +10,7 @@ upstream SHA. Updated on every import/sync batch — chat is not the store.
 | founding-docs | 2026-12-29 | authored (board minutes) | — | README, LICENSE, .gitignore, docs/board, docs/roadmap, this file |
 | kit-import | 2026-12-29 | `mirone_governance_blueprint/` @ `E:\Project-1` | MirOne HEAD `1fc70f8b8e83e54b098681fd6675509fdd44a8e2` | full blueprint tree (153 files) |
 | genericization | 2026-12-29 | transform pass on kit-import (`docs/genericization-map.md` + `scripts/genericize.py`) | unchanged — upstream base stays `1fc70f8b` | CHG-20261229-genericization P1–P4: map + anchor; P2 sealed surfaces (96 writes, 6 renames); P3 rules/skills/docs (29 writes, 8 renames, 10 `git mv` → `docs/rule-examples/`); P4 leftover audit + ledger/roadmap |
+| forward-sync-1 | 2026-12-31 | `mirone_governance_blueprint/` @ `E:\Project-1` | MirOne `6b3936f7e7a065e9153f24baedf88cfb599142b9` (CHG-20261231-devin-floor-scope) | `.cursor/hooks/common.py` + `run_matrix.py` — `is_governance_path` home-`.devin` carve-out + F1–F4 matrix cases. **First forward-direction sync under alignment-contract rule 6**: `--check` reported exactly 1 unexplained drift (common.py, the upstream fix); token-free fix block applied identically to the aegis transform-copies; `--check` re-run → **0 unexplained drift, 23 declared-editorial**; aegis matrix 129/129 green; manifest regenerated 12/12 |
 
 ## Drift-sync ledger (filled in A-P2)
 

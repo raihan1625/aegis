@@ -940,6 +940,49 @@ def main() -> int:
         if got != expected:
             failures.append(f"{case_id}: expected={expected} got={got}")
 
+    # Governance-floor scoping (CHG-20261231): the "/.devin/"-family
+    # substring floor is surface-name-based — under-root, ../-escaped,
+    # and raw-fallback .devin writes all deny. Sole carve-out: the
+    # user-global Devin dir (Path.home()/.devin — plan files etc.) which
+    # is outside every governed root. Root is .matrix-void so a real
+    # integrity/UNLOCK window can never mask these denies.
+    _VOID = str(REPO / ".matrix-void")
+    for case_id, path, expected in [
+        (
+            "F1_deny_abs_devin_under_root",
+            str(REPO / ".matrix-void" / ".devin" / "hooks.v1.json"),
+            "deny",
+        ),
+        (
+            "F2_deny_nested_devin_under_root",
+            str(REPO / ".matrix-void" / "sub" / ".devin" / "x.json"),
+            "deny",
+        ),
+        (
+            "F3_allow_home_devin",
+            str(Path.home() / ".devin" / "plans" / "matrix-floor.json"),
+            "allow",
+        ),
+        (
+            "F4_deny_sibling_devin",
+            "../sibling/.devin/hooks.v1.json",
+            "deny",
+        ),
+    ]:
+        res = decide_devin(
+            "baseline_pre",
+            {
+                "hook_event_name": "PreToolUse",
+                "tool_name": "write",
+                "tool_input": {"file_path": path, "content": "{}"},
+                "cwd": _VOID,
+            },
+        )
+        got = _perm(res)
+        rows.append((case_id, expected, got))
+        if got != expected:
+            failures.append(f"{case_id}: expected={expected} got={got} result={res}")
+
     # Process-level hard-block checks — empty or malformed stdin MUST exit
     # non-zero with a deny/block/continue:false verdict (fail-closed patch).
     import subprocess

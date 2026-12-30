@@ -598,6 +598,12 @@ def unlock_active(root: Path | None) -> bool:
         return False
 
 
+# User-global Devin dir (plan files, extensions) — outside every governed
+# root; the path floor must not seal it (over-deny learned 2026-12-30:
+# C:\Users\<you>\.devin\plans\* denied in Code mode).
+_HOME_DEVIN_PREFIX = normalize_path(str(Path.home())) + "/.devin/"
+
+
 def is_governance_path(file_path: str | None, root: Path | None = None) -> bool:
     """True for paths under the protected surface: `.devin/`,
     `.cursor/hooks/`, `integrity/`. The quality baseline is deliberately NOT
@@ -613,9 +619,24 @@ def is_governance_path(file_path: str | None, root: Path | None = None) -> bool:
             rel = normalize_path(os.path.relpath(str(base), str(root)))
         except (OSError, ValueError):
             rel = ""
+    abs_norm = ""
+    if root is not None:
+        try:
+            abs_norm = normalize_path(str(base))
+        except (OSError, ValueError):
+            abs_norm = ""
     if not rel:
         rel = normalize_path(str(file_path))
+        if p.is_absolute() and not abs_norm:
+            abs_norm = rel
     top = rel[2:] if rel.startswith("./") else rel
+    # The "/…/" substring checks exist for absolute-path bypass — a full
+    # path like <root>/.devin/x written when it cannot be relativized must
+    # still deny, and the same surface sealed inside ANOTHER root (../…)
+    # denies too: the floor is surface-name-based, not ownership-based.
+    # Sole carve-out: the user-global Devin dir (Path.home()/.devin —
+    # plan files, extensions) which sits outside every governed root.
+    in_scope = not (abs_norm and abs_norm.startswith(_HOME_DEVIN_PREFIX))
     return (
         top == ".devin"
         or top.startswith(".devin/")
@@ -626,11 +647,11 @@ def is_governance_path(file_path: str | None, root: Path | None = None) -> bool:
         or top == "scripts/pre_push_gate.py"
         or top == "scripts/git-hooks"
         or top.startswith("scripts/git-hooks/")
-        or "/.devin/" in rel
-        or "/.cursor/hooks/" in rel
-        or "/integrity/" in rel
-        or "/scripts/git-hooks/" in rel
-        or rel.endswith("/scripts/pre_push_gate.py")
+        or (in_scope and "/.devin/" in rel)
+        or (in_scope and "/.cursor/hooks/" in rel)
+        or (in_scope and "/integrity/" in rel)
+        or (in_scope and "/scripts/git-hooks/" in rel)
+        or (in_scope and rel.endswith("/scripts/pre_push_gate.py"))
     )
 
 
