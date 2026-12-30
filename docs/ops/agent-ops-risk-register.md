@@ -828,7 +828,14 @@ here):
   collision** — apply the generalized exemption to both
   `is_governance_path` and `is_restricted_path`, matrix cases both
   directions, manifest regen MirOne + blueprint + aegis (same
-  rule-6 pipeline).
+  rule-6 pipeline). **Sibling variant observed live 2026-12-31:** the
+  `before_shell` command-string scanner over-fires the same way —
+  `git add .devin-plugin/plugin.json` (vendor manifest dir, NOT the
+  sealed `.devin/` — prefix collision) and a commit *message*
+  mentioning `.devin/` in prose were both denied. When generalizing,
+  audit the shell-command matcher too: it needs token/segment
+  matching (`.devin` as a path segment), not substring matching
+  (`.devin-plugin`, `.devin` inside free text).
 
 **Note on archived acceptance checklists:** 108 of 323 archived anchors
 (measured 2026-12-29, `rg -l "^\- \[ \]" docs/changes/_archive/`) carried
