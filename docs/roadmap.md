@@ -7,21 +7,21 @@ per work session, owner proceed per phase, each phase committed.
 
 | Phase | Scope | Status |
 |-------|-------|--------|
-| A-P1 | Founding scaffold — git init, README, LICENSE (Apache-2.0), .gitignore, `docs/board/`, `docs/roadmap.md`, `docs/provenance.md` | this plan |
-| A-P2 | Kit import — `mirone_governance_blueprint/` tree → `E:\aegis` + live drift sync (hooks trio, testdata, 6 docs) + `integrity/manifest.sha256` regen | this plan |
-| A-P3 | Productization docs — `docs/extraction-map.md`, `docs/alignment-contract.md`, `docs/disproof-strategy.md`, `docs/founder/outline.md` | this plan |
-| A-P4 | Self-verification — `run_matrix.py` inside aegis, manifest check, secrets sweep, clean repo | this plan |
+| A-P1 | Founding scaffold — git init, README, LICENSE (Apache-2.0), .gitignore, `docs/board/`, `docs/roadmap.md`, `docs/provenance.md` | done (squashed into `v0.1` root commit, tag `v0.1.0`) |
+| A-P2 | Kit import — `mirone_governance_blueprint/` tree → `E:\aegis` + live drift sync (hooks trio, testdata, 6 docs) + `integrity/manifest.sha256` regen | done (squashed into `v0.1` root commit, tag `v0.1.0`) |
+| A-P3 | Productization docs — `docs/extraction-map.md`, `docs/alignment-contract.md`, `docs/disproof-strategy.md`, `docs/founder/outline.md` | done (squashed into `v0.1` root commit, tag `v0.1.0`) |
+| A-P4 | Self-verification — `run_matrix.py` inside aegis, manifest check, secrets sweep, clean repo | done (squashed into `v0.1` root commit, tag `v0.1.0`) |
 
 ## Deferred — named, with triggers
 
 | Item | Trigger |
 |------|---------|
 | ~~Genericization pass~~ — **done 2026-12-29** (CHG-20261229-genericization P1–P4: `mirone-*` → `aegis-*`, `example-app` placeholder family, domain rules → `docs/rule-examples/`); P5 plugin-packaging **done** (consumer materialization verified 2026-12-29) | After v0.1 import verified — fired 2026-12-29 |
-| Measurement report — "do the gates prevent enough defects to justify the time they eat". **Revised 2026-12-29** (owner decision): instrumentation landed 2026-12-28, so a pure `gate-events.jsonl` accrual gate would wait ~30 days for *quiet-period* data while Dec (highest-velocity month) already holds the evidence in dated commit-anchored artifacts → **two-layer report**: Layer A retro-mine of Nov-28→Dec-28 documented interception cases (risk register, archived anchors, audits) + Layer B live `gate-events.jsonl` ledger through report date. | ~~≥30 days of `gate-events.jsonl` data~~ → report compiles from retro-mine + live ledger (MirOne Standing backlog trigger item to be updated on next touch) |
-| MCP plugin / Devin Marketplace listing | Measurement report published |
-| Founder dossier full write | Owner supplies/verifies artifact links per `docs/founder/outline.md` |
-| ~~Public repo~~ — **done 2026-12-29**: `github.com/raihan1625/aegis` public (private-first → rendered review → flip; review pass caught + fixed one inflated figure before exposure); tag `v0.1.0` | — |
-| Cognition contact / marketplace PR — **opened 2026-12-29**: `CognitionAI/devin-marketplace` PR #423 (wrapper `plugins/aegis` pinned `7e92684`, `source: url`; validate `--fix`+`--fetch` green locally; CI awaits first-time-contributor approval) | Cognition review/merge |
+| ~~Measurement report~~ — "do the gates prevent enough defects to justify the time they eat". **Published 2026-12-29**: `docs/board/2026-12-29-measurement-report.md` — two-layer report: Layer A retro-mine of Nov-28→Dec-28 documented interception cases + Layer B live `gate-events.jsonl` ledger refreshed at publish (48 events / 32 blocks / 16 asks across two repos). Owner decision 2026-12-29: instrumentation landed 2026-12-28, so a pure ~30-day accrual gate would wait while Dec already held the evidence in dated commit-anchored artifacts. | ~~≥30 days of `gate-events.jsonl` data~~ → compiled from retro-mine + live ledger (MirOne Standing backlog trigger item to be updated on next touch) |
+| MCP plugin / Devin Marketplace listing | ~~Measurement report published~~ — fired 2026-12-29; work tracked in the PR row below (PR #423 open, awaiting Cognition review) |
+| ~~Founder dossier full write~~ — **done 2026-12-29**: `docs/founder/dossier.md` owner-signed (`cff409d`); every claim maps to a checkable artifact in `docs/founder/outline.md` | — |
+| ~~Public repo~~ — **done 2026-12-29**: `github.com/raihan1625/aegis` public (private-first → rendered review → flip; review pass caught + fixed one inflated figure before exposure); tags `v0.1.0` (`7e92684`), `v0.2.0` (`cff409d` — dossier sign-off + refreshed measurement figures) | — |
+| Cognition contact / marketplace PR — **opened 2026-12-29**: `CognitionAI/devin-marketplace` PR #423 (wrapper `plugins/aegis` pinned `cff409d` = `v0.2.0`, `source: url`; pin bumped `7e92684` → `b44f8bb` → `cff409d`; validate `--fix`+`--fetch` green locally; OPEN + mergeable, CI awaits first-time-contributor approval) | Cognition review/merge |
 | Advisor-layer doctrine (dual-voice checkpoint role) | Owner names direction — **MirOne backlog item, not Aegis** |
 
 ## Inversion milestone (named per board R-3)

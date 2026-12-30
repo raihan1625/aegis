@@ -7,7 +7,8 @@ and other hook-capable runtimes) in deterministic gates, evidence discipline,
 and measurable process verification — so what an agent ships is what a
 maintainer would actually merge.
 
-Status: **v0.1 — extraction in progress** (founding + kit import).
+Status: **v0.2.0 — shipped** (public repo; Devin Marketplace listing under
+review — [CognitionAI/devin-marketplace#423](https://github.com/CognitionAI/devin-marketplace/pull/423)).
 Origin: extracted from a live production deployment — a merchant-facing AI
 platform that has run governed agent workflows on real engineering work for
 over seven months. The scar corpus (observed failure catalog) ships with the kit.
@@ -24,8 +25,8 @@ Measured, not marketed:
 
 - **125-case** hook-decision matrix — every gate verdict is a tested
   case (`python .cursor/hooks/run_matrix.py`)
-- **45 machine-logged gate events** in the ledger's first ~48 hours —
-  29 blocks, 16 owner asks (`integrity/gate-events.jsonl`)
+- **48 machine-logged gate events** in the ledger's first ~60 hours —
+  32 blocks, 16 owner asks (`integrity/gate-events.jsonl`, two repos)
 - **25 dated failure modes** in the shipped risk register — the scar
   corpus that taught the gates what to catch
 - Extracted from a production SaaS: 7.4 months, 3,650 commits, 323
