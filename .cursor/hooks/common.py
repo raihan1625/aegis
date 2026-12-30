@@ -164,10 +164,14 @@ RESTRICTED_PATH_RE = re.compile(
 )
 RESTRICTED_BASENAMES = frozenset({"agents.md", ".agent.md", ".cursorrules"})
 FLAG_BASENAMES = frozenset({"unlock", "manifest.sha256"})
+# `>` counts as a write-op only when it is a real redirect — arrows and
+# comparisons in prose (`a -> b`, `x >= y`, `a => b`) are not redirects
+# (over-deny learned 2026-12-31: `0.1.0 -> 0.2.2` in a commit message
+# tripped the layer-1 governance scan).
 GOV_WRITE_OP_RE = re.compile(
-    r"(?i)(?:>>?|(?:^|[\s;&|])(?:rm|del|erase|mv|move|cp|copy|tee|truncate|"
-    r"chmod|attrib|dd|install|mkdir|rmdir|rd|touch|sed\s+-i|perl\s+-[pi]e|"
-    r"python3?\s+-c|py\s+-c|node\s+-e|ruby\s+-e|"
+    r"(?i)(?:(?<![-=<])>>?|(?:^|[\s;&|])(?:rm|del|erase|mv|move|cp|copy|"
+    r"tee|truncate|chmod|attrib|dd|install|mkdir|rmdir|rd|touch|"
+    r"sed\s+-i|perl\s+-[pi]e|python3?\s+-c|py\s+-c|node\s+-e|ruby\s+-e|"
     r"new-item|ni\b|set-content|out-file|add-content|notepad)\b)"
 )
 PATCH_TARGET_RE = re.compile(
@@ -598,10 +602,28 @@ def unlock_active(root: Path | None) -> bool:
         return False
 
 
-# User-global Devin dir (plan files, extensions) — outside every governed
-# root; the path floor must not seal it (over-deny learned 2026-12-30:
-# C:\Users\<you>\.devin\plans\* denied in Code mode).
-_HOME_DEVIN_PREFIX = normalize_path(str(Path.home())) + "/.devin/"
+# User-global agent config dirs (Devin plan files/extensions, Cursor
+# user rules/hooks/config) — outside every governed root; the path floor
+# must not seal them (over-deny learned 2026-12-30: C:\Users\<you>\.devin\
+# plans\* denied in Code mode; ~/.cursor family added 2026-12-31).
+_HOME_EXEMPT_PREFIXES = (
+    normalize_path(str(Path.home())) + "/.devin/",
+    normalize_path(str(Path.home())) + "/.cursor/",
+)
+# Layer-1 literal scans regex raw command text, so they need the textual
+# form too: a command naming a home-prefixed path is exempt the same way
+# (sibling/non-home surfaces still fire — the floor is surface-name-based).
+_HOME_TOKEN_RE = re.compile(
+    re.escape(normalize_path(str(Path.home()))).replace("/", r"[/\\]")
+    + r"[^\s'\";&|]*",
+    re.IGNORECASE,
+)
+
+
+def _home_exempt(abs_norm: str) -> bool:
+    return bool(abs_norm) and any(
+        abs_norm.startswith(pre) for pre in _HOME_EXEMPT_PREFIXES
+    )
 
 
 def is_governance_path(file_path: str | None, root: Path | None = None) -> bool:
@@ -636,7 +658,7 @@ def is_governance_path(file_path: str | None, root: Path | None = None) -> bool:
     # denies too: the floor is surface-name-based, not ownership-based.
     # Sole carve-out: the user-global Devin dir (Path.home()/.devin —
     # plan files, extensions) which sits outside every governed root.
-    in_scope = not (abs_norm and abs_norm.startswith(_HOME_DEVIN_PREFIX))
+    in_scope = not _home_exempt(abs_norm)
     return (
         top == ".devin"
         or top.startswith(".devin/")
@@ -659,7 +681,9 @@ def is_restricted_path(file_path: str | None, root: Path | None = None) -> bool:
     """RESTRICTED class surface: `.cursor/rules/` plus the root pointer files
     (`AGENTS.md`, `.agent.md`, `.cursorrules`). Writes ask the owner on
     screen — no UNLOCK needed; UNLOCK open still short-circuits via the
-    blocked() wrapper."""
+    blocked() wrapper. Sole carve-out (same as the TOP SECRET floor):
+    `Path.home()/.cursor/` is user-personal config, not a governed
+    surface — checked on the normalized absolute path."""
     if not file_path:
         return False
     p = Path(str(file_path))
@@ -670,14 +694,23 @@ def is_restricted_path(file_path: str | None, root: Path | None = None) -> bool:
             rel = normalize_path(os.path.relpath(str(base), str(root)))
         except (OSError, ValueError):
             rel = ""
+    abs_norm = ""
+    if root is not None:
+        try:
+            abs_norm = normalize_path(str(base))
+        except (OSError, ValueError):
+            abs_norm = ""
     if not rel:
         rel = normalize_path(str(file_path))
+        if p.is_absolute() and not abs_norm:
+            abs_norm = rel
     top = rel[2:] if rel.startswith("./") else rel
     name = top.rsplit("/", 1)[-1].lower()
+    in_scope = not _home_exempt(abs_norm)
     return (
         top == ".cursor/rules"
         or top.startswith(".cursor/rules/")
-        or "/.cursor/rules/" in rel
+        or (in_scope and "/.cursor/rules/" in rel)
         or name in RESTRICTED_BASENAMES
     )
 
@@ -687,7 +720,7 @@ def patch_targets(text: str) -> list[str]:
 
 
 _SEGMENT_SPLIT_RE = re.compile(r"&&|\|\||[;&|]+")
-_REDIR_TARGET_RE = re.compile(r"\d*(?:>>?|&>)\s*([^\s;&|<>]+)")
+_REDIR_TARGET_RE = re.compile(r"\d*(?:(?<![-=<])>>?|&>)\s*([^\s;&|<>]+)")
 _OP_LINE_RE = re.compile(
     r"^(?:[A-Za-z_]\w*=\S+\s+)*(?:sudo\s+)?"
     r"(tee|cp|mv|copy|move|install|rm|del|erase|rmdir|rd|touch|mkdir|md|"
@@ -826,9 +859,10 @@ def governance_write_blocked(command: str, root: Path | None, cwd: Path | None =
     if unlock_active(root):
         return False
     text = command or ""
+    scan = _HOME_TOKEN_RE.sub(" ", text)
     if (
-        GOV_WRITE_OP_RE.search(_NOOP_REDIRECT_RE.sub(" ", text))
-        and GOV_PATH_RE.search(text)
+        GOV_WRITE_OP_RE.search(_NOOP_REDIRECT_RE.sub(" ", scan))
+        and GOV_PATH_RE.search(scan)
     ):
         return True
     base = cwd or root
@@ -855,9 +889,10 @@ def governance_write_restricted(command: str, root: Path | None, cwd: Path | Non
     if unlock_active(root):
         return False
     text = command or ""
+    scan = _HOME_TOKEN_RE.sub(" ", text)
     if (
-        GOV_WRITE_OP_RE.search(_NOOP_REDIRECT_RE.sub(" ", text))
-        and RESTRICTED_PATH_RE.search(text)
+        GOV_WRITE_OP_RE.search(_NOOP_REDIRECT_RE.sub(" ", scan))
+        and RESTRICTED_PATH_RE.search(scan)
     ):
         return True
     base = cwd or root

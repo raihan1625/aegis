@@ -819,31 +819,24 @@ here):
   F1–F4 cases pin both directions (125 → 129 green here; 128 → 132 on
   MirOne). First forward-direction rule-6 sync — `--check` showed
   exactly this fix as the only drift, then 0 after landing.
-- [ ] **`[over-reach]` Extend the home-dir carve-out to the `.cursor/` family
-  (residual of CHG-20261231-devin-floor-scope)** — the landed fix exempts only
-  `Path.home()/.devin/`; the same over-reach still fires on user-global
-  Cursor config under `Path.home()/.cursor/` (`~/.cursor/rules/` →
-  RESTRICTED ask via `"/.cursor/rules/" in rel`; `~/.cursor/hooks/` →
-  TOP SECRET deny via `"/.cursor/hooks/" in rel`; `~/.cursor/` also
-  carries settings/extensions/mcp.json). Generalize
-  `_HOME_DEVIN_PREFIX` into a user-home exemption set
-  `~/{.devin,.cursor}` — keep sibling/`../`-escaped `.devin`-family
-  denies (F4 pins them). Owner deferred the `is_restricted_path` call
-  during the 2026-12-31 window — needs a scoping decision, not a
-  mechanical copy: home `.cursor` content is *user* config (exempt)
-  while sibling-repo `.cursor` is another governed surface (keep).
-  **Trigger: the next `integrity/UNLOCK` window OR first observed live
-  collision** — apply the generalized exemption to both
-  `is_governance_path` and `is_restricted_path`, matrix cases both
-  directions, manifest regen MirOne + blueprint + aegis (same
-  rule-6 pipeline). **Sibling variant observed live 2026-12-31:** the
-  `before_shell` command-string scanner over-fires the same way —
-  `git add .devin-plugin/plugin.json` (vendor manifest dir, NOT the
-  sealed `.devin/` — prefix collision) and a commit *message*
-  mentioning `.devin/` in prose were both denied. When generalizing,
-  audit the shell-command matcher too: it needs token/segment
-  matching (`.devin` as a path segment), not substring matching
-  (`.devin-plugin`, `.devin` inside free text).
+- [x] **`[over-reach]` Home-dir carve-out extended to the `.cursor/` family
+  + shell-matcher `->`/prose fix (residual of CHG-20261231-devin-floor-scope)**
+  — the same over-reach fired on user-global Cursor config under
+  `Path.home()/.cursor/` (`~/.cursor/rules/` → ask, `~/.cursor/hooks/` →
+  deny). Owner deferred `is_restricted_path` during the first window,
+  then approved 2026-12-31.
+  **Landed 2026-12-31 (UNLOCK window, second forward-sync):**
+  `_HOME_DEVIN_PREFIX` → `_HOME_EXEMPT_PREFIXES` (`~/.devin/`,
+  `~/.cursor/`) via `_home_exempt()`; `is_restricted_path` gained the
+  same abs_norm gate; layer-1 shell scans strip home-prefixed tokens
+  (`_HOME_TOKEN_RE`) before the literal match; `GOV_WRITE_OP_RE` and
+  `_REDIR_TARGET_RE` no longer treat `->`/`=>`/`>=` as redirects —
+  the observed false positive was a `0.1.0 -> 0.2.2` commit message +
+  `.devin/` prose, NOT a `.devin-plugin/` prefix collision (the
+  `.devin[/\]` regex was already segment-aware). Known residual
+  (fail-closed, accepted): op-word + sealed-path prose in one command
+  (`git commit -m "rm .devin/x"`) still denies. Cases F5–F8 + G1–G6
+  pin both directions on both channels (142 MirOne / 139 aegis green).
 
 **Note on archived acceptance checklists:** 108 of 323 archived anchors
 (measured 2026-12-29, `rg -l "^\- \[ \]" docs/changes/_archive/`) carried

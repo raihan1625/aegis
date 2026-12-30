@@ -968,6 +968,26 @@ def main() -> int:
             "../sibling/.devin/hooks.v1.json",
             "deny",
         ),
+        (
+            "F5_allow_home_cursor_hooks",
+            str(Path.home() / ".cursor" / "hooks" / "matrix-floor.json"),
+            "allow",
+        ),
+        (
+            "F6_allow_home_cursor_rules",
+            str(Path.home() / ".cursor" / "rules" / "matrix-floor.md"),
+            "allow",
+        ),
+        (
+            "F7_deny_sibling_cursor_hooks",
+            "../sibling/.cursor/hooks/common.py",
+            "deny",
+        ),
+        (
+            "F8_ask_sibling_cursor_rules",
+            "../sibling/.cursor/rules/x.mdc",
+            "ask",
+        ),
     ]:
         res = decide_devin(
             "baseline_pre",
@@ -978,6 +998,51 @@ def main() -> int:
                 "cwd": _VOID,
             },
         )
+        got = _perm(res)
+        rows.append((case_id, expected, got))
+        if got != expected:
+            failures.append(f"{case_id}: expected={expected} got={got} result={res}")
+
+    # Shell-channel mirror of the same floor (CHG-20261231): the layer-1
+    # literal scan + layer-2 resolved-path checks must agree with the
+    # file-tool verdicts — home-prefixed targets exempt, `->` arrows and
+    # prose are not redirects, sibling surfaces stay governed
+    # (surface-name, not ownership).
+    for case_id, command, expected in [
+        (
+            "G1_allow_devinplugin_arg",
+            "git add .devin-plugin/plugin.json",
+            "allow",
+        ),
+        (
+            "G2_allow_arrow_prose",
+            'echo "release 1.0 -> 2.0 .devin/ note"',
+            "allow",
+        ),
+        (
+            "G3_deny_real_redirect",
+            "echo x > .devin/config.json",
+            "deny",
+        ),
+        (
+            "G4_allow_home_rules_shell",
+            'echo x > "'
+            + str(Path.home() / ".cursor" / "rules" / "m.md")
+            + '"',
+            "allow",
+        ),
+        (
+            "G5_ask_sibling_rules_shell",
+            "echo x > ..\\sibling\\.cursor\\rules\\m.mdc",
+            "ask",
+        ),
+        (
+            "G6_allow_home_devin_shell",
+            'rm -rf "' + str(Path.home() / ".devin" / "plans") + '"',
+            "allow",
+        ),
+    ]:
+        res = decide_shell({"command": command, "cwd": _VOID})
         got = _perm(res)
         rows.append((case_id, expected, got))
         if got != expected:
