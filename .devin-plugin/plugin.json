@@ -1,7 +1,16 @@
 {
   "name": "aegis",
   "version": "0.1.0",
-  "description": "For repos you let AI coding agents touch but can't review line-by-line: deterministic tool gates (deny/ask before wrong writes execute), secret scrub, session-context injection, plan anchors, owner-proceed discipline, self-integrity manifest, CI quality ratchet — extracted from a production SaaS with 25 documented agent-failure catches. The plugin ships skills only — enforcement materializes into your repo via /aegis:aegis-install (plugin hooks fail open by platform design; a repo-local floor does not).",
+  "description": "Block wrong agent writes before they run — deterministic deny/ask tool gates, secret scrub, plan anchors, and a CI quality ratchet for repos you can't review line-by-line",
+  "shortDescription": "Governance gates for AI agents",
+  "setup": {
+    "notice": "Installing delivers the Aegis skills and rules only — it does not gate tool calls by itself. To arm enforcement, run the /aegis:aegis-install skill inside your repo; it copies the governance tree (hooks, rules, integrity manifest) into your project and parameterizes it.",
+    "steps": [
+      "Run /aegis:aegis-install inside the repo you want governed",
+      "Answer the parameterization prompts (repo paths, deploy user, health URL, working language)",
+      "Verify with python .cursor/hooks/run_matrix.py and sha256sum -c integrity/manifest.sha256"
+    ]
+  },
   "license": "Apache-2.0",
   "keywords": [
     "governance",
