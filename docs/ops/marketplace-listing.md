@@ -49,7 +49,7 @@ fails `validate.py --fetch` and review.
 
 ## Current state (update on every touch)
 
-- Pin: `4e59615` (`v0.2.1`) — wrapper tip `de47c4a` (2026-12-30)
+- Pin: `47d62af` (`v0.2.2`) — wrapper tip `4234f30` (2026-12-31)
 - Listing description: compliant one-liner, mirrors vendor manifest
 - `statusCheckRollup`: empty — first-time-contributor approval pending
 - `plugins info aegis` (local install from `E:\aegis`) shows the
