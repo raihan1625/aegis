@@ -776,6 +776,31 @@ owner decision or Live-side step, not agent code.
   new rows); manifest regen → identical (skills + genericize not
   manifest-covered); `sha256sum -c` 12/12.
 
+**Active external workstreams** (one open row each — the pointer the
+session-injection scan finds on domain touch; convention:
+recurring external ops get a runbook in `docs/ops/` + a pointer row
+here):
+
+- [ ] **Marketplace listing maintenance** — `CognitionAI/devin-marketplace`
+  PR #423 open (mergeable, awaiting first-time-contributor CI approval);
+  pin `4e59615` (`v0.2.1`), wrapper tip `de47c4a`. Workflow, fork clone
+  path, ordering rule, and merge-day checklist:
+  `docs/ops/marketplace-listing.md`.
+  **Trigger: maintainer comment or merge** → act per runbook (same-day
+  response; keep the pin current).
+- [ ] **`.devin/` substring floor seals user-global paths (over-deny,
+  learned 2026-12-30)** — `common.py` `"/.devin/" in rel` fires on any
+  path containing `.devin/` anywhere on the machine, including
+  `C:\Users\ABC\.devin\plans\` (the Devin plan-file store): a plan-mode
+  session on this machine cannot maintain its own plan file. Observed
+  live on `raihan1625/aegis` — one identical write denied+logged, a
+  later one passed, so the enforcement point is also non-deterministic
+  (worth checking which tool paths the gate actually hooks).
+  **Trigger: the next `integrity/UNLOCK` window** — scope the `/…/`
+  substring checks to repo-resolved paths (under-root only) or exempt
+  the user-home `.devin` dir; regenerate `integrity/manifest.sha256` +
+  a matrix case covering the exempted path.
+
 **Note on archived acceptance checklists:** 108 of 323 archived anchors
 (measured 2026-12-29, `rg -l "^\- \[ \]" docs/changes/_archive/`) carried
 unchecked owner-side acceptance rows (`APPROVED_SHA`, live smokes, Matrix

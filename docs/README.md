@@ -29,6 +29,7 @@
 | Doc | What it gives you |
 |-----|-------------------|
 | `ops/agent-ops-risk-register.md` | Dated agent-failure modes (R1–R25) + standing backlog |
+| `ops/marketplace-listing.md` | External-workstream runbook — fork/pin ordering for the marketplace PR (convention: recurring external ops get a runbook + backlog pointer) |
 | `incident-runbook.md` | Live incident triage flow |
 | `cursorrules-live-ops.md` | Live-terminal allowlist doctrine |
 | `ads-truth-doctrine.md` / `advisor-truth-doctrine.md` | Domain reasoning baselines (reference deployment) |

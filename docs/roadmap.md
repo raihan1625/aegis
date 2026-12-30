@@ -21,7 +21,7 @@ per work session, owner proceed per phase, each phase committed.
 | MCP plugin / Devin Marketplace listing | ~~Measurement report published~~ — fired 2026-12-29; work tracked in the PR row below (PR #423 open, awaiting Cognition review) |
 | ~~Founder dossier full write~~ — **done 2026-12-29**: `docs/founder/dossier.md` owner-signed (`cff409d`); every claim maps to a checkable artifact in `docs/founder/outline.md` | — |
 | ~~Public repo~~ — **done 2026-12-29**: `github.com/raihan1625/aegis` public (private-first → rendered review → flip; review pass caught + fixed one inflated figure before exposure); tags `v0.1.0` (`7e92684`), `v0.2.0` (`cff409d` — dossier sign-off + refreshed measurement figures) | — |
-| Cognition contact / marketplace PR — **opened 2026-12-29**: `CognitionAI/devin-marketplace` PR #423 (wrapper `plugins/aegis` pinned `cff409d` = `v0.2.0`, `source: url`; pin bumped `7e92684` → `b44f8bb` → `cff409d`; validate `--fix`+`--fetch` green locally; OPEN + mergeable, CI awaits first-time-contributor approval) | Cognition review/merge |
+| Cognition contact / marketplace PR — **opened 2026-12-29**: `CognitionAI/devin-marketplace` PR #423 (wrapper `plugins/aegis` pinned `4e59615` = `v0.2.1`, `source: url`; pin bumped `7e92684` → `b44f8bb` → `cff409d` → `4e59615`; description synced to marketplace convention — one sentence ≤200 chars, mirrors vendor manifest; wrapper tip `de47c4a`; validate `--fix`+`--fetch` green locally; OPEN + mergeable, CI awaits first-time-contributor approval). Maintenance runbook: `docs/ops/marketplace-listing.md` | Cognition review/merge |
 | Advisor-layer doctrine (dual-voice checkpoint role) | Owner names direction — **MirOne backlog item, not Aegis** |
 
 ## Inversion milestone (named per board R-3)
