@@ -42,6 +42,13 @@ basenames; UNLOCK window is machine-global while open; `ask` on
 `computer`/`browser_tab` depends on runtime honoring that decision (matrix
 verifies emission only).
 
+Over-reach class — triage any deny/ask firing on a surface the floor does not
+own: (a) user-home config (`Path.home()/.devin/`, `Path.home()/.cursor/`) is
+owner-personal, exempt via the home-exemption set; (b) substring-vs-segment
+matcher false positive (`.devin-plugin/` prefix, a sealed path named in prose)
+needs a matcher fix; (c) file a `docs/ops/agent-ops-risk-register.md` row
+tagged `[over-reach]` with an UNLOCK trigger. Instances: 2026-12-30/31.
+
 ## Governance UNLOCK flow (owner window, agent closes)
 
 Sealed surface: `.devin/`, `.cursor/hooks/`, `integrity/`, `.github/quality-baseline.json` — agent writes denied while `integrity/UNLOCK` is absent.
@@ -50,3 +57,9 @@ Sealed surface: `.devin/`, `.cursor/hooks/`, `integrity/`, `.github/quality-base
 2. **Agent** applies the sealed change, regenerates `integrity/manifest.sha256` (LF-normalized sha256, header preserved), re-verifies `check_integrity_manifest` → 0.
    - **Backlog batch check:** before closing, scan `docs/ops/agent-ops-risk-register.md` **Standing backlog** for unchecked items whose trigger is "the next `integrity/UNLOCK` window" — those items are pre-authorized by their own trigger text to ride this window (right-time right-work, owner directive 2026-12-28). Apply them in the same pass and flip their checkboxes.
 3. **Agent removes `integrity/UNLOCK`** when the sealed work is done — *before* commit/push, never deferred (owner rule 2026-12-26: the window closes with the work, not with the owner). One window = one change; if the owner wants another, they re-open — except UNLOCK-triggered backlog items pre-authorized per step 2.
+
+Exception — baseline file: `quality-baseline.json` raises are owner-typed
+even inside an open window. `baseline_guard` denies raises unconditionally
+(`deny raise / allow shrink` — the floor never opens for them). Under a
+window the agent does everything around the owner-typed line: manifest
+regen, backlog row, commit. (Learned 2026-12-31, bleach GHSA exception.)

@@ -655,6 +655,14 @@ owner decision or Live-side step, not agent code.
 - [ ] **Pillow bump trigger** — when `pillow 13.1.0` ships: bump
   `requirements*.txt`, remove the `pillow==13.0.0` CVE exception
   from the quality baseline file (R19 exception path).
+- [ ] **Bleach bump trigger** — when a bleach release patches
+  `GHSA-g75f-g53v-794x` (`linkify(parse_email=True)` CPU-exhaustion;
+  codebase uses `bleach.clean()` only — vulnerable path unreachable,
+  exception added 2026-12-31 alongside pillow pattern): bump
+  `requirements*.txt`, remove the `bleach==6.4.0` exception from the
+  quality baseline file (same exception path). Bleach is deprecated
+  upstream — if no patch ever ships, the exception is permanent or a
+  sanitizing-library swap becomes its own change.
 - [ ] **RESTRICTED fate decision** *(owner)* — keep the ask+audit tier, or
   promote the rules dirs to TOP SECRET if silent-approve proves risky.
   Evidence source: `integrity/restricted-ops.log` (witness ledger, landed
@@ -811,8 +819,8 @@ here):
   F1–F4 cases pin both directions (125 → 129 green here; 128 → 132 on
   MirOne). First forward-direction rule-6 sync — `--check` showed
   exactly this fix as the only drift, then 0 after landing.
-- [ ] **Extend the home-dir carve-out to the `.cursor/` family (residual
-  of CHG-20261231-devin-floor-scope)** — the landed fix exempts only
+- [ ] **`[over-reach]` Extend the home-dir carve-out to the `.cursor/` family
+  (residual of CHG-20261231-devin-floor-scope)** — the landed fix exempts only
   `Path.home()/.devin/`; the same over-reach still fires on user-global
   Cursor config under `Path.home()/.cursor/` (`~/.cursor/rules/` →
   RESTRICTED ask via `"/.cursor/rules/" in rel`; `~/.cursor/hooks/` →
