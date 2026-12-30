@@ -791,11 +791,15 @@ here):
 - [ ] **`.devin/` substring floor seals user-global paths (over-deny,
   learned 2026-12-30)** — `common.py` `"/.devin/" in rel` fires on any
   path containing `.devin/` anywhere on the machine, including
-  `C:\Users\ABC\.devin\plans\` (the Devin plan-file store): a plan-mode
-  session on this machine cannot maintain its own plan file. Observed
-  live on `raihan1625/aegis` — one identical write denied+logged, a
-  later one passed, so the enforcement point is also non-deterministic
-  (worth checking which tool paths the gate actually hooks).
+  `C:\Users\ABC\.devin\plans\` (the Devin plan-file store). Observed
+  live on `raihan1625/aegis` — the collision is **mode-dependent, not
+  non-deterministic**: Plan mode `write_plan` passes (the runtime
+  sanctions writes to its own plan dir, bypassing the tool-call gate
+  path), while the same write in Code mode is denied + logged by the
+  substring floor. Net effect: plan files are writable only inside
+  Plan mode on this machine — harmless in practice (the plan file is a
+  scratch tracking aid, not the decision store), but the over-broad
+  substring match also seals any other user-global `.devin/` content.
   **Trigger: the next `integrity/UNLOCK` window** — scope the `/…/`
   substring checks to repo-resolved paths (under-root only) or exempt
   the user-home `.devin` dir; regenerate `integrity/manifest.sha256` +
