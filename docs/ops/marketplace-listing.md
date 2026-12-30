@@ -28,6 +28,14 @@ fails `validate.py --fetch` and review.
 
 1. Land the vendor change here → `git push origin master` (optional:
    `git tag vX.Y.Z` for a readable pin).
+   - **Sanity before pinning:** `git rev-parse <tag>^{commit}` — the
+     `^{commit}` suffix matters: annotated tags (`v0.2.0`) resolve to a
+     tag *object* SHA without it (`c029cd01`), not the commit; pinning
+     that fails `--fetch`. Then confirm the SHA exists on origin:
+     `gh api repos/raihan1625/aegis/commits/<sha>` → 200.
+   - Pin only at meaningful points (feature/fix worth a reviewer
+     re-read, maintainer request, or pre-merge sync) — not every
+     commit; each bump is a new PR commit reviewers must re-read.
 2. In the fork clone: update `plugins/aegis/.devin-plugin/plugin.json` —
    `sha` → the pushed 40-hex SHA, and `description`/`shortDescription`/
    `setup` to mirror the vendor manifest **at that commit** (the
