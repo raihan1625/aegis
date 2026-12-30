@@ -811,6 +811,24 @@ here):
   F1–F4 cases pin both directions (125 → 129 green here; 128 → 132 on
   MirOne). First forward-direction rule-6 sync — `--check` showed
   exactly this fix as the only drift, then 0 after landing.
+- [ ] **Extend the home-dir carve-out to the `.cursor/` family (residual
+  of CHG-20261231-devin-floor-scope)** — the landed fix exempts only
+  `Path.home()/.devin/`; the same over-reach still fires on user-global
+  Cursor config under `Path.home()/.cursor/` (`~/.cursor/rules/` →
+  RESTRICTED ask via `"/.cursor/rules/" in rel`; `~/.cursor/hooks/` →
+  TOP SECRET deny via `"/.cursor/hooks/" in rel`; `~/.cursor/` also
+  carries settings/extensions/mcp.json). Generalize
+  `_HOME_DEVIN_PREFIX` into a user-home exemption set
+  `~/{.devin,.cursor}` — keep sibling/`../`-escaped `.devin`-family
+  denies (F4 pins them). Owner deferred the `is_restricted_path` call
+  during the 2026-12-31 window — needs a scoping decision, not a
+  mechanical copy: home `.cursor` content is *user* config (exempt)
+  while sibling-repo `.cursor` is another governed surface (keep).
+  **Trigger: the next `integrity/UNLOCK` window OR first observed live
+  collision** — apply the generalized exemption to both
+  `is_governance_path` and `is_restricted_path`, matrix cases both
+  directions, manifest regen MirOne + blueprint + aegis (same
+  rule-6 pipeline).
 
 **Note on archived acceptance checklists:** 108 of 323 archived anchors
 (measured 2026-12-29, `rg -l "^\- \[ \]" docs/changes/_archive/`) carried
