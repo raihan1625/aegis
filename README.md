@@ -7,7 +7,7 @@ and other hook-capable runtimes) in deterministic gates, evidence discipline,
 and measurable process verification — so what an agent ships is what a
 maintainer would actually merge.
 
-Status: **v0.2.0 — shipped** (public repo; Devin Marketplace listing under
+Status: **v0.2.1 — shipped** (public repo; Devin Marketplace listing under
 review — [CognitionAI/devin-marketplace#423](https://github.com/CognitionAI/devin-marketplace/pull/423)).
 Origin: extracted from a live production deployment — a merchant-facing AI
 platform that has run governed agent workflows on real engineering work for
