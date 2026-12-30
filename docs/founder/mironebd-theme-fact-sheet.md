@@ -1,9 +1,13 @@
 # MirOne BD theme — verified-claims fact sheet
 
 > **Purpose:** the dossier's "second governed build" claims resolve here.
-> Source: `E:\mironebdcustomtheme` (own git repo since 2026-12-29, baseline
-> `b277c7b`). Powers the live store **[mironebd.com](https://mironebd.com)**
-> — the e-commerce in the origin story. Measured 2026-12-29.
+> Source: `E:\mironebdcustomtheme` — **public mirror:
+> [github.com/raihan1625/mironebd-theme](https://github.com/raihan1625/mironebd-theme)**
+> (own git repo since 2026-12-29; public root `1eb4c51`, amended from
+> `b277c7b` during the pre-publish contact-default history scrub — real
+> contact values exist in no public commit object). Powers the live store
+> **[mironebd.com](https://mironebd.com)** — the e-commerce in the origin
+> story. Measured 2026-12-29.
 
 ## 1. What it is
 
@@ -20,7 +24,7 @@ frameworks, no CDN fonts, no build step.
 | Size | **~17.9K LOC** — 33 PHP files, `main.css` (2,214 ln), `main.js` (1,795 ln) | `wc -l` |
 | Release discipline | `style.css` **Version: 1.9.38** — 38+ patch releases, each through the documented 7-step release gate (lint → version bump → zip → staging → live → smoke) | `style.css`, `AGENTS.md` |
 | Governed build | **31 Devin sessions** on `E:\mironebdcustomtheme` (2026-10-28 → 2026-12-27); file mtimes 2026-10-27 → 2026-12-16 | `sessions.db`, `find -printf` |
-| Version control | `git init` 2026-12-29, root commit `b277c7b` — **no commit history before this**; pre-repo evidence = mtimes + sessions + version counter | `git log` |
+| Version control | `git init` 2026-12-29; public root commit `1eb4c51` on [github.com/raihan1625/mironebd-theme](https://github.com/raihan1625/mironebd-theme) — **no commit history before this**; pre-repo evidence = mtimes + sessions + version counter | `git log` |
 | Live operation | Production store mironebd.com, Gazipur BD — bKash/Nagad COD orders | **owner-captured** (site verified live) |
 
 ## 3. Module map — what one theme replaced
@@ -113,12 +117,15 @@ mironebd.com (theme: COD/Quick Order, attribution capture)
 
 ## 8. Caveats (publish honestly)
 
-- **No commit history before `b277c7b`** — earlier work evidenced only
-  by mtimes, sessions.db, and the version counter
+- **No commit history before `1eb4c51`** — earlier work evidenced only
+  by mtimes, sessions.db, and the version counter. Public baseline was
+  amended from `b277c7b` during the pre-publish contact-default scrub
+  (`git log -S` on the real values → 0 matches)
 - License is **GPL-2.0** (WP-required derivative terms) — theme source
   is deliberately not vendored into MIT-clean aegis
 - Live-store internals (order volumes, revenue) = owner-captured only
 
 ---
-*Compiled 2026-12-29 from `E:\mironebdcustomtheme` (baseline `b277c7b`)
+*Compiled 2026-12-29 from `E:\mironebdcustomtheme` (baseline `1eb4c51`,
+public at [github.com/raihan1625/mironebd-theme](https://github.com/raihan1625/mironebd-theme))
 and `E:\Project-1\scripts\wp\`. Numbers are measurements, not marketing.*

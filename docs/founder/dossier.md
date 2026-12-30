@@ -96,7 +96,8 @@ JS that replaced a commercial theme and about five plugins — currently at
 version 1.9.38 after 38 releases through a written release gate, built and
 maintained across 31 agent sessions under its own operating contract.
 
-A different stack, the same discipline: the theme repo carries its own
+A different stack, the same discipline: [the theme
+repo](https://github.com/raihan1625/mironebd-theme) carries its own
 invariant list, evidence packs, and dated scar-tissue rules (an eventID
 mandate born of a real double-counting incident; a layered fake-order
 guard born of a real bot attack). It carries no runtime hooks at all —
