@@ -44,7 +44,7 @@ on Devin, Cursor, and hookless runtimes: `docs/guarantee-tiers.md`.
 | `.cursor/hooks/before_submit_prompt.py` | Secret-paste soft block (fail-open) |
 | `.cursor/hooks/baseline_guard.py` | quality-baseline raise deny + deny-by-revert + governance-path floor |
 | `.cursor/hooks/devin_adapter.py` | Devin payload↔Cursor-gate bridge; pm2 rewrite; context injector; output scrubber; **integrity check** |
-| `.cursor/hooks/run_matrix.py` + `testdata/` | 125-case behavioral dry-run harness — run after ANY change |
+| `.cursor/hooks/run_matrix.py` + `testdata/` | 156-case behavioral dry-run harness — run after ANY change |
 | `.cursor/rules/*.mdc` | Policy rules (execution source) |
 | `.cursor/skills/` | Cursor-side skill twins |
 | `AGENTS.md`, `.agent.md`, `.cursorrules` | Pointer files (all defer to `.cursor/rules/`) |
@@ -120,10 +120,13 @@ Everything it prints is a customization point (the `reference/` and
 
 - `.github/quality-baseline.json` ships as the empty starter — keep it.
   Your first CI run populates findings; from then on the ratchet only shrinks.
-- Add to `.gitignore`: `__pycache__/`, `.coverage`, `quality-reports/`,
-  `venv/`, `.venv/`, **`integrity/UNLOCK`** — **never** gitignore
-  `.cursorrules`, `.devin/`, `.cursor/hooks/`, `integrity/manifest.sha256`,
-  or `docs/changes/` — gates must be tracked.
+- Add to `.gitignore`: `__pycache__/`, `*.pyc`, `.coverage`,
+  `quality-reports/`, `venv/`, `.venv/`, **`integrity/UNLOCK`**,
+  `integrity/gate-events.jsonl`, `integrity/restricted-ops.log`,
+  `integrity/seen-tools.txt`, `.agent-session`, `.agent-siblings`,
+  **`.env`, `.env.*`** — secrets and runtime ledgers stay untracked.
+  **Never** gitignore `.cursorrules`, `.devin/`, `.cursor/hooks/`,
+  `integrity/manifest.sha256`, or `docs/changes/` — gates must be tracked.
 
 ### 4. Wire the CI ratchet
 

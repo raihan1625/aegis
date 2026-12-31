@@ -51,7 +51,7 @@ Copy these paths from `SRC` to `DST`, preserving relative layout:
 | `scripts/pre_push_gate.py`, `scripts/git-hooks/`, `scripts/redeploy.sh`, `scripts/post_deploy_smoke.sh` | gate + deploy reference |
 | `.github/quality-baseline.json`, `.github/quality-baseline.starter.json`, `.github/quality-baseline.mirone-example.json`, `.github/workflows/` | starter ratchet + CI reference |
 | `reference/` | `tests-conftest.py` CI-gate sources |
-| `README-INSTALL.md`, `LICENSE`, `NOTICE` | install doc + attribution |
+| `README-INSTALL.md`, `LICENSE`, `NOTICE`, `SECURITY.md` | install doc + attribution + security policy |
 
 `docs/` — copy **only** the governance set, not product-internal docs:
 
@@ -61,6 +61,9 @@ Copy these paths from `SRC` to `DST`, preserving relative layout:
   `docs/incident-runbook.md`, `docs/owner-collab-doctrine.md`,
   `docs/ads-truth-doctrine.md`, `docs/advisor-truth-doctrine.md`,
   `docs/system-feature-control-workflow.md`
+- `docs/hook-surface-map.md`, `docs/threat-model.md`,
+  `docs/guarantee-tiers.md` (gate-facing docs the file map advertises —
+  coverage map, claim boundary, per-runtime honesty matrix)
 - `docs/ops/agent-ops-risk-register.md` (the scar corpus — the methodology
   is the product; ship it)
 - `docs/rule-examples/` (entire dir — worked examples, inert globs)
@@ -98,8 +101,12 @@ hit outside `reference/`, `AUDIT-*`, `README-INSTALL.md`, and
 Per `README-INSTALL.md` §3–§5:
 
 - Keep `.github/quality-baseline.json` as the empty starter.
-- Add `integrity/UNLOCK` to `.gitignore` (plus `__pycache__/`, `.coverage`,
-  `quality-reports/`, `venv/`, `.venv/`); **never** gitignore the gate files.
+- Add the full runtime/secret set to `.gitignore` (see README-INSTALL §3):
+  `integrity/UNLOCK`, `integrity/gate-events.jsonl`,
+  `integrity/restricted-ops.log`, `integrity/seen-tools.txt`,
+  `.agent-session`, `.agent-siblings`, `.env`, `.env.*`, `__pycache__/`,
+  `*.pyc`, `.coverage`, `quality-reports/`, `venv/`, `.venv/`;
+  **never** gitignore the gate files.
 - Create `integrity/` and generate `integrity/manifest.sha256` with the
   `sha256sum` line from §5 (LF-normalized hashes).
 
