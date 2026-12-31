@@ -1,0 +1,43 @@
+# Kit's own integrity gate — the out-of-agent seal check.
+# Proves on a clean checkout (outside any agent session) that:
+#   1. every governance file still matches integrity/manifest.sha256,
+#   2. no owner-UNLOCK window is open,
+#   3. no sealed path is dirty in the worktree,
+#   4. the full 153-case hook dry-run matrix passes.
+# This is the CI counterpart of the in-session _integrity_violation check
+# (docs/threat-model.md §V4) — same seals, verified where the agent cannot
+# reach.
+name: integrity
+
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  seal-verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Manifest seals + UNLOCK-absent + sealed-clean
+        run: |
+          python - <<'PY'
+          import sys
+          from pathlib import Path
+          sys.path.insert(0, "scripts")
+          from sync_check import check_manifest, check_unlock, check_sealed_clean
+          root = Path(".")
+          fails = check_manifest(root) + check_unlock(root) + check_sealed_clean(root)
+          raise SystemExit(1 if fails else 0)
+          PY
+
+      - name: Hook dry-run matrix (all cases)
+        run: python .cursor/hooks/run_matrix.py

@@ -47,11 +47,14 @@ RCE, same-UID self-approval/TOCTOU all remain open to a hostile model.
 - Check `.github/workflows/` carries the CI manifest-verify step
   (out-of-agent seal check on every push).
 
-**Current state (2026-12-31, sprint):** `docs/threat-model.md` shipped —
+**Current state (2026-12-31, CLOSED):** `docs/threat-model.md` shipped —
 V1–V6 mapped per class (V2 egress + V5 fsmonitor + V6 same-UID/TOCTOU
 declared **open**; V1/V3/V4 mitigated-or-covered with the mechanism
-named). `SECURITY.md` links the boundary. **Remaining to close: CI
-manifest-verify step** (out-of-agent seal check on every push).
+named). `SECURITY.md` links the boundary. CI manifest-verify shipped:
+`.github/workflows/integrity.yml` runs manifest seals + UNLOCK-absent +
+sealed-clean + the full dry-run matrix on every push — the out-of-agent
+seal check. Posture: "governed workflows with teeth", not hostile-model
+containment.
 
 **Closes when:** threat-model doc + CI manifest-verify landed.
 **Reopen when:** a new published bypass class maps to something we
@@ -142,3 +145,4 @@ evidence`. Drift between checks is the point — stale rows surface here.
 |------|------|---------|----------|
 | 2026-12-31 | 1–6 baseline | all recorded above | session audit (hook map, register, PR state, competitor search) |
 | 2026-12-31 | 2 (threat-model half) | `docs/threat-model.md` landed — V1–V6 mapped, open classes declared | this diff + SECURITY.md pointer |
+| 2026-12-31 | 2 (CI half) — **item closed** | `.github/workflows/integrity.yml` landed: manifest + UNLOCK-absent + sealed-clean + 153-case matrix on every push | workflow file + local run OK (12 seals) |
