@@ -988,6 +988,17 @@ here):
   **Trigger: a `TOOL COVERAGE DRIFT` line in session context** — add a
   matcher or declare the tool in `docs/hook-surface-map.md` +
   `_DECLARED_UNGATED_TOOLS`.
+- [ ] **Backport: coverage-drift detector to canonical blueprint
+  (aegis-first landing, noted 2026-12-31)** — the seen-tools recorder +
+  `TOOL COVERAGE DRIFT` session line landed aegis-first
+  (`devin_adapter.py` + `run_matrix.py` J1–J3 + `sync_check`
+  SEALED_RUNTIME + `.gitignore`); `genericize --check` shows **1
+  unexplained drift** (`.cursor/hooks/devin_adapter.py`) until the
+  canonical copy carries the same code. Same shape as the per-root
+  UNLOCK scoping forward-sync.
+  **Trigger: the next `integrity/UNLOCK` window on E:\Project-1** —
+  port the block into `mirone_governance_blueprint/.cursor/hooks/`
+  (+ blueprint run_matrix cases), re-run `genericize --check` → 0.
 - [ ] **Kit clone doesn't arm its own shipped pre-push gate (noted
   2026-12-31)** — `git config core.hooksPath` is unset on this clone,
   so the `scripts/git-hooks/pre-push` → `pre_push_gate.py` ladder the

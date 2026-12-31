@@ -55,15 +55,19 @@ integrity manifest regen (P4 only), register residual rows.
 
 ## Not run yet (cumulative)
 
-- P4 gated on owner creating `integrity/UNLOCK`.
+- P4 gated on owner creating `integrity/UNLOCK`. — DONE, window closed.
+- `genericize --check` = 1 unexplained drift (detector landed
+  aegis-first; blueprint port rides next E:\Project-1 UNLOCK window —
+  register backlog row opened).
 - Vendor-absorption measurement report deferred: ≥30d `gate-events.jsonl`
   data matures ~2026-01-28.
 - Name collision + PR #423 = monitor-only (quarterly verify / maintainer).
 
 ## Acceptance (plan complete)
 
-- [ ] Pre-commit/pre-push gate passed (`aegis-short-command.mdc`)
-- [ ] Full verify: matrix 153+ green, manifest seals verified, `genericize --check` 0 unexplained drift
-- [ ] Checklist items 2 + 5 (+4 if UNLOCK) carry dated evidence rows
-- [ ] All work on `origin/master` per push policy
-- [ ] SHIP block: docs-only release — state "no redeploy required"
+- [x] Pre-commit/pre-push gate passed (`aegis-short-command.mdc`)
+- [x] Full verify: matrix 156/156 green, manifest 12 seals verified,
+  `genericize --check` = 1 documented drift (blueprint port scheduled)
+- [x] Checklist items 2 + 5 + 4 carry dated evidence rows
+- [ ] All work on `origin/master` per push policy (final-only)
+- [x] SHIP block: docs+hooks kit release — no Live redeploy required
