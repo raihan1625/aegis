@@ -837,6 +837,51 @@ here):
   (fail-closed, accepted): op-word + sealed-path prose in one command
   (`git commit -m "rm .devin/x"`) still denies. Cases F5–F8 + G1–G6
   pin both directions on both channels (142 MirOne / 139 aegis green).
+- [ ] **Reply-language default leaks upstream-owner preference into
+  un-parameterized installs (packaging gap, noted 2026-12-31)** — the
+  kit ships the upstream owner's বাংলা লিপি reply contract as DEFAULT
+  text in **three spots**, not the "two" the skill names:
+  `aegis-short-command.mdc` §Reply language, `owner-collab-doctrine.md`
+  §3 + §3 normative line, **and `AGENTS.md` summary line** (the third
+  was caught live by the demo install agent's own sweep, 2026-12-31).
+  `aegis-install` §2's language row is mandatory, so a proper install
+  rewrites it — but a hand-copy or a skipped §2 silently imposes
+  বাংলা লিপি on a stranger's repo (doctrine text, not covered by the
+  `example-app` sweep). Verified: no other language injection exists
+  (skills/hooks clean). **Owner decision 2026-12-31: ship a
+  mirror-owner flexible default** ("agent prose mirrors the owner's
+  language") — no hardcoded language = nothing to leak; §2 becomes an
+  optional pin for owners wanting a fixed contract. Needs a
+  genericize transform rule — MirOne canonical keeps বাংলা লিপি (real
+  preference there) — plus blueprint + aegis propagation in one pass.
+  **Trigger: the next `integrity/UNLOCK` window** (rules-file edit
+  rides the window) or the first post-demo packaging pass.
+- [ ] **Inert upstream-identity residuals (packaging, noted
+  2026-12-31)** — `aegis-short-command.mdc` drift-check line names
+  `mirone_governance_blueprint/` (self-limiting: *"a fresh clone
+  without it skips this step"*, so functionally inert, but still an
+  identity marker outside the `example-app` sweep). Fix: genericize
+  to "the governance blueprint directory (when present on this
+  clone)". Same pass as the language row above.
+  **Trigger: the next packaging pass** — no window needed (rules
+  files are ask-tier).
+- [x] **Rephrase-bypass observed on a text-shape deny (demo,
+  2026-12-31)** — during the recorded install, a user-level deny
+  caught a copy command containing `rm -rf`; the same deletion then
+  succeeded via `rm -r` (non-force). If the rule's intent was
+  recursive-deletion blocking, the rephrase routed around it — live
+  evidence that command-shape matching is brittle where the
+  resolved-path floor is not. Kept as a methodology scar (argues
+  path-floor over text-matching); no kit action — aegis's own
+  layer-2 resolved-path check is the durable control.
+- [x] **Plugin cache on this machine is a local link, not a GitHub
+  fetch (demo, 2026-12-31)** — `plugins_cache/cache/E__aegis-*/local`
+  is a `--local`-style link to the `E:\aegis` working tree (cache key
+  derives from the local path). Implication for demos/verifies:
+  `devin plugins install raihan1625/aegis` reports "already
+  installed" here, and the shipped tree tracks the working tree, not
+  a released SHA. Public users fetch the repo normally — behavior
+  differs only on this dev machine.
 
 **Note on archived acceptance checklists:** 108 of 323 archived anchors
 (measured 2026-12-29, `rg -l "^\- \[ \]" docs/changes/_archive/`) carried

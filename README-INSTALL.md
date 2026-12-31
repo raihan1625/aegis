@@ -180,6 +180,13 @@ echo '{"hook_event_name":"SessionStart","cwd":"'$(pwd)'","workspace_roots":["'$(
 The last one must print `additionalContext` containing your machine class.
 A tamper smoke-test: `sha256sum -c integrity/manifest.sha256` → all OK.
 
+> **Windows Git Bash caveat:** `$(pwd)` emits `/e/...` — a POSIX path the
+> Windows runtime can't resolve, and an unescaped `\` collapses into
+> invalid JSON. The probe then fails **closed** (deny on unverifiable
+> input) — that's the designed behavior, not a broken install. Probe
+> with a Windows-resolvable `cwd` (e.g. `E:\repo`) and proper JSON
+> escaping.
+
 ### 7. Activate per editor/runtime
 
 | Runtime | Activate | Reads |
