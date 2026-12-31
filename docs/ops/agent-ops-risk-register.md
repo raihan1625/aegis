@@ -834,6 +834,14 @@ here):
   `docs/ops/marketplace-listing.md`.
   **Trigger: maintainer comment or merge** → act per runbook (same-day
   response; keep the pin current).
+- [ ] **Negative-side verification checklist** — external risks
+  (name collision, architecture ceiling, vendor absorption, matcher
+  staleness, subagent inheritance, PR/distribution) each carry
+  fresh-data verify instructions + a dated log in
+  `docs/ops/risk-verification-checklist.md`.
+  **Trigger: monthly or on any signal** (new competing aegis project,
+  vendor governance feature, PR #423 event) — run the relevant item,
+  append to the log, reopen rows that moved.
 - [ ] **Post-merge inbox monitoring + install counting** — today the only
   external surface is PR #423 and GitHub notifications suffice; manual
   ops = notification inbox + weekly register/roadmap sweep.
