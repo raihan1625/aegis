@@ -31,3 +31,21 @@ Milestone **I-1**: when the kit matures (genericization done + measurement
 report published), Aegis becomes canonical source and MirOne consumes it
 via the parity-check install path. The flip is an explicit owner decision —
 never silent.
+
+**Status: PARKED (owner decision 2026-12-31)** — both preconditions are
+met, but the flip is deferred. Rationale: the kernel is still churning
+(3 new residuals landed the same day — ungated egress, subagent hook
+inheritance, matcher staleness), so MirOne remains the correct lab under
+"kit absorbs only what canonical proves"; the two-UNLOCK sync friction
+is ~1–2 windows/week, smaller than the cutover cost (delta-layer design
++ MirOne migration); and an early flip is expensive to undo.
+
+**Revisit triggers (any one reopens the discussion):**
+
+1. Kernel ≥30 days residual-free.
+2. An external contributor requests a kernel change in the kit.
+3. Post-PR-#423-merge listing posture demands canonical-first.
+
+Before any flip discussion resumes: the delta-layer boundary design
+(which MirOne domain rules stay outside the kit) must exist. Blueprint
+fate preference: parity-baseline — pressure-test in the flip anchor draft.

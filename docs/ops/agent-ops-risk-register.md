@@ -720,8 +720,9 @@ owner decision or Live-side step, not agent code.
   `b69d501fe800a4540c2024975fc57b82b5e7b287` on `origin/main` (provenance
   `bce59a4` in commit body). MirOne matrix 150, blueprint 147, both
   manifests sealed, UNLOCK removed. Residual drift now only
-  `.github/quality-baseline.json` (intentionally divergent — pending
-  declared-marker in `genericize.py`).
+  `.github/quality-baseline.json` (intentionally divergent —
+  declared-marker landed `8ca2090` in `genericize.py`
+  EDITORIAL_FILES).
 - [x] **Sibling-session clearance (beacon + ask-tier)** — two agents on
   two repos sharing the governance kernel collide silently (owner's
   deliberate conflict test 2026-12-31: aegis session edited canonical
@@ -833,6 +834,23 @@ here):
   `docs/ops/marketplace-listing.md`.
   **Trigger: maintainer comment or merge** → act per runbook (same-day
   response; keep the pin current).
+- [ ] **Post-merge inbox monitoring + install counting** — today the only
+  external surface is PR #423 and GitHub notifications suffice; manual
+  ops = notification inbox + weekly register/roadmap sweep.
+  **Trigger: PR #423 merge or first external issue/comment traffic** —
+  then stand up the thin monitoring path agreed 2026-12-31:
+  `scripts/inbox_poll.py` (`gh api` → gitignored digest file outside the
+  repo) + Windows Task Scheduler + one `session_context` injection line
+  (rides an `integrity/UNLOCK` window at that time) + external-install
+  counting per `docs/ops/marketplace-listing.md` merge-day step 4. Lead
+  `source` attribution capture rides the same pass. Full cockpit UI is
+  NOT the target — monitoring is the only genuinely new capability.
+- [ ] **I-1 flip revisit** *(owner)* — parked 2026-12-31; see
+  `docs/roadmap.md` § Inversion milestone for rationale.
+  **Trigger: kernel ≥30 days residual-free, OR an external contributor
+  requests a kernel change in the kit, OR post-merge listing posture
+  demands canonical-first** — flip discussion resumes only after the
+  delta-layer boundary design exists.
 - [x] **`.devin/` substring floor seals user-global paths (over-deny,
   learned 2026-12-30)** — `common.py` `"/.devin/" in rel` fires on any
   path containing `.devin/` anywhere on the machine, including
