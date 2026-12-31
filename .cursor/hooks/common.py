@@ -339,7 +339,11 @@ def session_is_local(payload: dict[str, Any]) -> bool:
 def is_secret_file(file_path: str | None) -> bool:
     if not file_path:
         return False
-    name = Path(file_path).name
+    # Separator-normalized basename: Path().name treats "\" literally on
+    # POSIX, so Windows-style paths would skip the deny on Linux/macOS
+    # runtimes (caught by integrity CI, 2026-12-31). Same normalization
+    # already used at the patch-parser line below.
+    name = Path(str(file_path).replace("\\", "/")).name
     return bool(SECRET_FILE_BASENAME_RE.match(name))
 
 
