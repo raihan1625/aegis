@@ -1,6 +1,6 @@
 {
   "name": "aegis",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "description": "Block wrong agent writes before they run — deterministic deny/ask tool gates, secret scrub, plan anchors, and a CI quality ratchet for repos you can't review line-by-line",
   "shortDescription": "Governance gates for AI agents",
   "setup": {

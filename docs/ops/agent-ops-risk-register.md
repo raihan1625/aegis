@@ -827,8 +827,9 @@ here):
 
 - [ ] **Marketplace listing maintenance** — `CognitionAI/devin-marketplace`
   PR #423 open (mergeable, awaiting first-time-contributor CI approval);
-  pin `4e59615` (`v0.2.1`), wrapper tip `de47c4a`. Workflow, fork clone
-  path, ordering rule, and merge-day checklist:
+  pin `47d62af` (`v0.2.2`), wrapper tip `4234f30`; `v0.2.3` pin bump
+  rides this release pass (SHA recorded in session handoff). Workflow,
+  fork clone path, ordering rule, and merge-day checklist:
   `docs/ops/marketplace-listing.md`.
   **Trigger: maintainer comment or merge** → act per runbook (same-day
   response; keep the pin current).
@@ -899,7 +900,7 @@ here):
   `owner-collab-doctrine.md` §3 bullet + §3 normative line,
   `AGENTS.md` summary). Blueprint keeps বাংলা লিপি verbatim as the
   canonical mirror — `genericize --check` 0 unexplained drift.
-- [ ] **Inert upstream-identity residuals (packaging, noted
+- [x] **Inert upstream-identity residuals (packaging, noted
   2026-12-31)** — `aegis-short-command.mdc` drift-check line names
   `mirone_governance_blueprint/` (self-limiting: *"a fresh clone
   without it skips this step"*, so functionally inert, but still an
@@ -908,6 +909,29 @@ here):
   clone)". Same pass as the language row above.
   **Trigger: the next packaging pass** — no window needed (rules
   files are ask-tier).
+  **Landed 2026-12-31 (v0.2.3 packaging pass):** the named line was
+  already genericized (`governance-blueprint/`, `6aa912b`); the same
+  sweep found and fixed one more of the same class —
+  `README-INSTALL.md` `cp -r /path/to/mirone_governance_blueprint/`
+  → `/path/to/aegis/` (a public installer has no upstream blueprint
+  path). Remaining `mirone` mentions classified **intentional**:
+  `quality-baseline.mirone-example.json` (shipped worked-example
+  filename + its doc refs), `reference/tests-conftest.py`
+  (verbatim reference deployment), `scripts/sync_check.py`
+  (machine-local sync checker — MIRONE section names are its job),
+  `docs/` provenance/editorial records.
+- [ ] **Kit clone doesn't arm its own shipped pre-push gate (noted
+  2026-12-31)** — `git config core.hooksPath` is unset on this clone,
+  so the `scripts/git-hooks/pre-push` → `pre_push_gate.py` ladder the
+  kit ships to consumers never runs on the kit's own pushes. Inert
+  today (reference-stack steps are consumer-optional; this repo's
+  real equivalents are matrix + manifest + `genericize --check`),
+  but the dogfooding gap means a broken shipped gate would go
+  unnoticed here.
+  **Trigger: the next push-failure investigation or test-infra
+  pass** — either arm `core.hooksPath` with a kit-appropriate gate
+  or document the matrix+manifest+drift equivalent as the kit's
+  own gate.
 - [x] **Rephrase-bypass observed on a text-shape deny (demo,
   2026-12-31)** — during the recorded install, a user-level deny
   caught a copy command containing `rm -rf`; the same deletion then

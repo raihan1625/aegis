@@ -77,7 +77,7 @@ ratchet is the only layer an agent cannot disarm.
 
 ```bash
 cd /path/to/new-project
-cp -r /path/to/mirone_governance_blueprint/. ./
+cp -r /path/to/aegis/. ./   # the kit checkout — exclude .git/
 ```
 
 Everything lands at the same relative path it had in Aegis — the hook
