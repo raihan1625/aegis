@@ -51,8 +51,9 @@ local `git config core.hooksPath` (untracked).
 
 | Phase | Commit SHA | Pushed to origin/master? | Verify run | Decisions (why) | Open risks |
 |-------|------------|------------------------|------------|-----------------|------------|
-| P1 | c821889 | no (final-only) | `pre_push_gate.py` self-run `[kit] 5/5 PASS`; matrix 156/156; manifest 12 seals; sync_check OK except sealed-clean (pre-commit) + genericize (expected-drift arg is gate-internal) | `_MissingConftest` placeholder over ImportError fallback — fail-closed, keeps consumer table buildable; declared-drift ratchet file `scripts/genericize.expected-drift`=3 (3 aegis-first drifts pending E:\Project-1 UNLOCK backport, register :991) | `git config core.hooksPath` is agent-denied by design — owner runs `git config core.hooksPath scripts/git-hooks` to finish arming this clone |
-| P2 | acd2c67 | no (final-only) | doc review + link check — every path/matcher/count in `docs/guarantee-tiers.md` re-verified against `.devin/hooks.v1.json`, `.devin/config.json`, `.cursor/hooks.json`, manifest (12 seals), register rows; cross-links landed in `README-INSTALL.md` (§Architecture + file map) and `README.md` | matrix phrased "which layer is real", not "which exists" — L2 marked belt-not-wall (runtime-honored); every row carries an artifact or a register residual ref (board guard) | `TOOL COVERAGE DRIFT` trigger fired this session — `exit_plan_mode`, `write_plan` seen-but-undeclared; fix needs sealed `_DECLARED_UNGATED_TOOLS` edit → rides next UNLOCK window (register matcher-staleness row) |
+| P1 | c821889 | yes (this push) | `pre_push_gate.py` self-run `[kit] 5/5 PASS`; matrix 156/156; manifest 12 seals; sync_check OK except sealed-clean (pre-commit) + genericize (expected-drift arg is gate-internal) | `_MissingConftest` placeholder over ImportError fallback — fail-closed, keeps consumer table buildable; declared-drift ratchet file `scripts/genericize.expected-drift`=3 (3 aegis-first drifts pending E:\Project-1 UNLOCK backport, register :991) | `git config core.hooksPath` is agent-denied by design — owner runs `git config core.hooksPath scripts/git-hooks` to finish arming this clone |
+| P2 | acd2c67 | yes (this push) | doc review + link check — every path/matcher/count in `docs/guarantee-tiers.md` re-verified against `.devin/hooks.v1.json`, `.devin/config.json`, `.cursor/hooks.json`, manifest (12 seals), register rows; cross-links landed in `README-INSTALL.md` (§Architecture + file map) and `README.md` | matrix phrased "which layer is real", not "which exists" — L2 marked belt-not-wall (runtime-honored); every row carries an artifact or a register residual ref (board guard) | `TOOL COVERAGE DRIFT` trigger fired this session — `exit_plan_mode`, `write_plan` seen-but-undeclared; fix needs sealed `_DECLARED_UNGATED_TOOLS` edit → rides next UNLOCK window (register matcher-staleness row) |
+| P3 | 583fe5a | yes (this push) | demo `run_matrix` 156/156 + `sha256sum -c` 12/12 + JSON lint + session_context `LOCAL (E:\aegis-demo)` + 3 probes (env-read block, sealed-write block, benign-exec approve) ledgered in demo `gate-events.jsonl`; aegis-side `pre_push_gate.py` kit 5/5 + `sync_check` all-OK | source = released tag `cedfdfb` via `git worktree` (plugin cache is a local link); `printf`/payload-file probes — `python -c` and prose `.env`/`.cursor/hooks` names are floor-denied by design | doc gaps found (§1 stale doc list, §3 gitignore under-cover) → Not run yet; demo repo + worktree are machine-local scratch, not pushed |
 
 ## Not run yet (cumulative)
 
@@ -79,9 +80,12 @@ local `git config core.hooksPath` (untracked).
 
 ## Acceptance (plan complete)
 
-- [ ] Pre-commit/pre-push gate passed (`aegis-short-command.mdc`)
-- [ ] Full verify: matrix green + gate self-run green + sync_check OK
-- [ ] All work on `origin/master` per push policy (final-only)
-- [ ] Register row :1002 flipped with dated evidence; demo evidence doc
-  committed labeled "simulated consumer"
-- [ ] Docs+kit change — no Live redeploy required; ship SHA printed
+- [x] Pre-commit/pre-push gate passed (`aegis-short-command.mdc`) —
+  `python scripts/pre_push_gate.py` kit ladder 5/5 PASS (2026-12-31)
+- [x] Full verify: matrix green + gate self-run green + sync_check OK —
+  aegis 156/156, manifest 12 seals, UNLOCK absent, SYNC LANDED
+- [x] All work on `origin/master` per push policy (final-only)
+- [x] Register row :1002 flipped with dated evidence (P1 `:1011` kit-gate
+  defect row `[x]` + P3 plugin-cache-row evidence note); demo evidence
+  doc committed labeled "simulated consumer" (`583fe5a`)
+- [x] Docs+kit change — no Live redeploy required; ship SHA printed
