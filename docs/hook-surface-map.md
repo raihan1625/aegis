@@ -63,7 +63,9 @@ names.
 
 - **Matcher whitelist staleness** — matchers name today's tool set; a
   *new* runtime tool ships ungated until added to `hooks.v1.json`.
-  Residual row tracks this.
+  Mitigated 2026-12-31: the PostToolUse catch-all records every tool it
+  sees (`integrity/seen-tools.txt`) and `session_context` screams
+  `TOOL COVERAGE DRIFT` on any seen-but-ungated-undeclared name.
 - **Subagent inheritance** — `run_subagent` is input-scanned. Probed
   2026-12-31: a spawned `devin -p` child session's exec + write sealed
   attempts were **both denied** by the floor (ledgered) — child sessions

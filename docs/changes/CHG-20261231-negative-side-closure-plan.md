@@ -42,7 +42,7 @@ integrity manifest regen (P4 only), register residual rows.
 | P1 | `docs/threat-model.md` (new), `docs/ops/risk-verification-checklist.md` §2 | `python .cursor/hooks/run_matrix.py` | done |
 | P2 | `.github/workflows/integrity.yml` (new) | `python scripts/sync_check.py` + workflow lint | done |
 | P3 | probe + checklist §5, register row, `docs/hook-surface-map.md` | probe evidence in gate-events log | done |
-| P4 | hook scripts + integrity manifest (UNLOCK window) | matrix + manifest verify | pending |
+| P4 | hook scripts + integrity manifest (UNLOCK window) | matrix + manifest verify | done |
 
 ## Plan progress (update every phase end)
 
@@ -50,7 +50,8 @@ integrity manifest regen (P4 only), register residual rows.
 |-------|------------|------------------------|------------|-----------------|------------|
 | P1 | 9e70739 | no (final-only) | run_matrix 153/153 | V1–V6 mapped from checklist's named enumeration (zenodo fetch 403 — used the repo's own class names); open classes declared, not padded | none |
 | P2 | 1325515 | no (final-only) | sync_check checks local OK (12 seals, UNLOCK absent, sealed-clean); CI green verifies on next push | reuses `sync_check` functions — no duplicated logic | workflow green not yet observed on GitHub |
-| P3 | pending commit | no (final-only) | probe: both child writes denied; gate-events 55→58 rows; no stray file | `devin -p` child used (run_subagent not exposed on this runtime); swe-2-1-high model-gated → swe-2-flash-medium; `-p` needed `--respect-workspace-trust false` on this clone | in-process run_subagent still untested on runtimes that expose it |
+| P3 | 15d5660 | no (final-only) | probe: both child writes denied; gate-events 55→58 rows; no stray file | `devin -p` child used (run_subagent not exposed on this runtime); swe-2-1-high model-gated → swe-2-flash-medium; `-p` needed `--respect-workspace-trust false` on this clone | in-process run_subagent still untested on runtimes that expose it |
+| P4 | 340af6b | no (final-only) | matrix 156/156; manifest 12 seals; UNLOCK removed pre-commit | catch-all recorder + context-line detector; backlog batch check found zero pending UNLOCK-triggered rows | detector sees only tools the runtime reports to hooks |
 
 ## Not run yet (cumulative)
 

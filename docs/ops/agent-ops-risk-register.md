@@ -973,12 +973,21 @@ here):
   **Caveat:** verdict covers spawned `-p` child sessions on this
   runtime — in-process `run_subagent` was not exercised (not exposed on
   this runtime); rerun the probe if it is.
-- [ ] **Matcher whitelist staleness (residual, noted 2026-12-31)** —
+- [ ] **Matcher whitelist staleness (residual, noted 2026-12-31;
+  detector landed same day)** —
   `hooks.v1.json` matchers name today's Devin tool set; a newly shipped
   runtime tool (e.g. a new write/exec variant) would be ungated until
   added. Same shape as the `write`/`edit`/`apply_patch` triplet.
-  **Trigger: any Devin tool-list change notice** — re-run the surface
-  audit in `docs/hook-surface-map.md`.
+  **Landed 2026-12-31 (UNLOCK window):** coverage-drift detector — the
+  PostToolUse catch-all records every tool the runtime reports
+  (`integrity/seen-tools.txt`) and `session_context` injects
+  `TOOL COVERAGE DRIFT` when a seen tool sits in no PreToolUse matcher
+  and is not declared-ungated (matrix J1–J3, 156 green). Detection is
+  now automated; the ungated-by-default residual itself stays open.
+  Caveat: a tool the runtime never reports to any hook stays invisible.
+  **Trigger: a `TOOL COVERAGE DRIFT` line in session context** — add a
+  matcher or declare the tool in `docs/hook-surface-map.md` +
+  `_DECLARED_UNGATED_TOOLS`.
 - [ ] **Kit clone doesn't arm its own shipped pre-push gate (noted
   2026-12-31)** — `git config core.hooksPath` is unset on this clone,
   so the `scripts/git-hooks/pre-push` → `pre_push_gate.py` ladder the

@@ -89,12 +89,14 @@ runtime tool ships ungated until added.
 - `grep '"matcher"' .devin/hooks.v1.json` — confirm the six matchers
   still cover every write/read/exec-capable tool.
 
-**Current state (2026-12-31):** ~16 tools gated; deliberate-ungated
-list documented; residual row open in the register.
-
-**Reopen when:** any runtime tool-list change — new tools are ungated
-by default. Coverage-drift detector (session_context line) is the
-proposed automation — tracks its own backlog row.
+**Current state (2026-12-31, CLOSED — detector live):** coverage-drift
+detector landed (UNLOCK window). PostToolUse catch-all records every
+tool the runtime reports → `integrity/seen-tools.txt`;
+`session_context` diffs seen tools vs `.devin/hooks.v1.json` PreToolUse
+matchers + declared-ungated set → loud `TOOL COVERAGE DRIFT` line on
+any new ungated tool. Matrix J1–J3 pin the behavior (156 green).
+Residual stays open in the register — detection is automated, the
+ungated-by-default posture itself is unchanged.
 
 ## 5. Subagent hook inheritance — unverified
 
@@ -155,3 +157,4 @@ evidence`. Drift between checks is the point — stale rows surface here.
 | 2026-12-31 | 2 (threat-model half) | `docs/threat-model.md` landed — V1–V6 mapped, open classes declared | this diff + SECURITY.md pointer |
 | 2026-12-31 | 2 (CI half) — **item closed** | `.github/workflows/integrity.yml` landed: manifest + UNLOCK-absent + sealed-clean + 153-case matrix on every push | workflow file + local run OK (12 seals) |
 | 2026-12-31 | 5 — **closed (gated)** | spawned `-p` child: exec + write sealed attempts both denied; ledger rows 11:29:40/42Z; no file created | `subagent-probe.atif.json` + `gate-events.jsonl` + probe prompt doc |
+| 2026-12-31 | 4 — **closed (detector live)** | seen-tools recorder + `TOOL COVERAGE DRIFT` injection; J1–J3 matrix pinned | `devin_adapter.py` `_record_seen_tool`/`_tool_coverage_line`; 156 cases green |
