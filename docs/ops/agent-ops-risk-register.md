@@ -920,6 +920,31 @@ here):
   (verbatim reference deployment), `scripts/sync_check.py`
   (machine-local sync checker — MIRONE section names are its job),
   `docs/` provenance/editorial records.
+- [ ] **Network egress tools are ungated (residual, noted 2026-12-31)**
+  — `webfetch` / `web_search` (and arbitrary `exec` network calls) carry
+  no gate: a secret already in model context could ride a fetched URL's
+  params out. Today's mitigations: `.env` read deny limits what reaches
+  context; the universal PostToolUse `scrub` redacts outputs. No
+  URL-domain denylist exists. Documented in
+  `docs/hook-surface-map.md` §ungated.
+  **Trigger: first real egress concern or an MCP/web tool that writes**
+  — then decide: domain allowlist matcher vs accept.
+- [ ] **Subagent hook inheritance unverified (residual, noted
+  2026-12-31)** — `run_subagent` is input-scanned (secrets/live-DB refs
+  only), but whether a spawned agent's own tool calls re-run the
+  PreToolUse hooks is runtime-dependent. If they don't, a subagent is a
+  floor bypass channel for writes the parent would be denied. Durable
+  floor today: sealed-deny applies to every write *if* the child's calls
+  are gated. Needs one empirical probe per runtime.
+  **Trigger: first subagent use in a governed repo** — run the probe,
+  then either add a matcher or document "subagent sessions are
+  owner-supervised surfaces".
+- [ ] **Matcher whitelist staleness (residual, noted 2026-12-31)** —
+  `hooks.v1.json` matchers name today's Devin tool set; a newly shipped
+  runtime tool (e.g. a new write/exec variant) would be ungated until
+  added. Same shape as the `write`/`edit`/`apply_patch` triplet.
+  **Trigger: any Devin tool-list change notice** — re-run the surface
+  audit in `docs/hook-surface-map.md`.
 - [ ] **Kit clone doesn't arm its own shipped pre-push gate (noted
   2026-12-31)** — `git config core.hooksPath` is unset on this clone,
   so the `scripts/git-hooks/pre-push` → `pre_push_gate.py` ladder the

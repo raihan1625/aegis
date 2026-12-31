@@ -54,6 +54,7 @@ ratchet is the only layer an agent cannot disarm.
 | `scripts/pre_push_gate.py` + `scripts/git-hooks/pre-push` | Local pre-push gate — full CI-parity ladder + suite; needs `tests/conftest.py` `check_*` gates ported first (see `reference/tests-conftest.py`) |
 | `reference/tests-conftest.py` | Source of `check_*` CI gates to port into your `tests/conftest.py` |
 | `integrity/manifest.sha256` | Checksums of every gate file — **verified on every gated call** |
+| `docs/hook-surface-map.md` | Which agent tools hit which gate — and what is deliberately ungated |
 | `integrity/UNLOCK` (untracked) | Owner-created maintenance flag — skips integrity + write-floor |
 | `environment.example.yaml` | Devin DRS snapshot blueprint (reference) |
 
