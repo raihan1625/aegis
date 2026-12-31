@@ -988,29 +988,40 @@ here):
   **Trigger: a `TOOL COVERAGE DRIFT` line in session context** — add a
   matcher or declare the tool in `docs/hook-surface-map.md` +
   `_DECLARED_UNGATED_TOOLS`.
-- [ ] **Backport: coverage-drift detector to canonical blueprint
-  (aegis-first landing, noted 2026-12-31)** — the seen-tools recorder +
-  `TOOL COVERAGE DRIFT` session line landed aegis-first
+- [ ] **Backport: coverage-drift detector + kit-mode gate to canonical
+  blueprint (aegis-first landings, noted 2026-12-31)** — the seen-tools
+  recorder + `TOOL COVERAGE DRIFT` session line landed aegis-first
   (`devin_adapter.py` + `run_matrix.py` J1–J3 + `sync_check`
-  SEALED_RUNTIME + `.gitignore`); `genericize --check` shows **1
-  unexplained drift** (`.cursor/hooks/devin_adapter.py`) until the
-  canonical copy carries the same code. Same shape as the per-root
-  UNLOCK scoping forward-sync.
+  SEALED_RUNTIME + `.gitignore`); `genericize --check` shows **3
+  unexplained drift** (`.cursor/hooks/common.py`,
+  `.cursor/hooks/devin_adapter.py`, `scripts/pre_push_gate.py` kit-mode)
+  until the canonical copy carries the same code. Same shape as the
+  per-root UNLOCK scoping forward-sync. Declared-drift ratchet:
+  `scripts/genericize.expected-drift` = 3 — owner lowers it to 0 when
+  the backport lands (kit gate step `genericize_check` fails the push
+  on drift above declared).
   **Trigger: the next `integrity/UNLOCK` window on E:\Project-1** —
-  port the block into `mirone_governance_blueprint/.cursor/hooks/`
-  (+ blueprint run_matrix cases), re-run `genericize --check` → 0.
-- [ ] **Kit clone doesn't arm its own shipped pre-push gate (noted
-  2026-12-31)** — `git config core.hooksPath` is unset on this clone,
-  so the `scripts/git-hooks/pre-push` → `pre_push_gate.py` ladder the
-  kit ships to consumers never runs on the kit's own pushes. Inert
-  today (reference-stack steps are consumer-optional; this repo's
-  real equivalents are matrix + manifest + `genericize --check`),
-  but the dogfooding gap means a broken shipped gate would go
-  unnoticed here.
-  **Trigger: the next push-failure investigation or test-infra
-  pass** — either arm `core.hooksPath` with a kit-appropriate gate
-  or document the matrix+manifest+drift equivalent as the kit's
-  own gate.
+  port the blocks into `mirone_governance_blueprint/.cursor/hooks/`
+  + `scripts/pre_push_gate.py` (+ blueprint run_matrix cases), re-run
+  `genericize --check` → 0, then ratchet `expected-drift` to 0.
+- [x] **Kit clone doesn't arm its own shipped pre-push gate — fixed
+  2026-12-31 (aegis UNLOCK window, CHG-20261231-external-quality P1)** —
+  two-layer defect found on fix: (a) `core.hooksPath` unset on this
+  clone (owner arms: `git config core.hooksPath scripts/git-hooks` —
+  agent-side `git config` is gate-denied by design); (b) deeper:
+  `pre_push_gate.py` did `from tests import conftest` at module top and
+  this repo has no `tests/` dir — arming would have hit ImportError,
+  the same crash a consumer without ported conftest would see.
+  **Fix:** `pre_push_gate.py` now selects on `tests/conftest.py`
+  presence — consumer ladder unchanged; on miss it runs the kit ladder
+  (json lint, `run_matrix` 156, manifest verify, UNLOCK-absent,
+  genericize drift ratchet vs `scripts/genericize.expected-drift` +
+  `AEGIS_EXPECT_DRIFT` override). `_MissingConftest` placeholder keeps
+  the consumer table buildable and fails closed if ever invoked.
+  Verified: `python scripts/pre_push_gate.py` → `[kit] all 5 steps
+  PASS` (10s); matrix 156/156; manifest 12 seals re-registered.
+  Residual: `git config` arm step is owner-run (denied to agents — a
+  `core.hooksPath` unset is itself the disarm vector).
 - [x] **Cross-platform env-read deny gap — caught by the new integrity
   CI on its first push (2026-12-31)** — `is_secret_file` used
   `Path().name`, which treats `\` literally on POSIX: Windows-style
