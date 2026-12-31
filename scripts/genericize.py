@@ -101,6 +101,43 @@ DEPLOY_SUBS: tuple[tuple[str, str], ...] = (
     ("wp-json/mirone/", "wp-json/example-app/"),
 )
 
+# --- Shipped reply-language default + identity residual (packaging) -----
+# MirOne/blueprint keep the upstream owner's বাংলা লিপি reply contract as
+# canonical (it is the real preference there); the kit ships a mirror-owner
+# flexible default — no hardcoded language, so nothing leaks into
+# un-parameterized installs (learned 2026-12-31 demo install; the install
+# skill §2 pins a fixed contract only when the owner asks). Full-sentence
+# literals only, so rule-examples doctrine text elsewhere is untouched.
+# `mirone_governance_blueprint` survives the bare net (underscores defeat
+# \b) — map it to a neutral name.
+LANG_SUBS: tuple[tuple[str, str], ...] = (
+    (
+        "Agent prose (analysis, status, plans, handoff) is written in "
+        "**বাংলা লিপি** — never romanized Banglish; owner may type "
+        "Banglish. Code, commands, paths, identifiers stay English.",
+        "Agent prose (analysis, status, plans, handoff) mirrors the "
+        "owner's language. Code, commands, paths, identifiers stay "
+        "English.",
+    ),
+    (
+        "- **Bengali script (বাংলা লিপি), never romanized Banglish** — "
+        "analysis,\n  status, plans, discussion, and handoff prose in "
+        "actual Bengali script.\n  Owner may write Banglish; agent "
+        "reads it fine and replies in বাংলা লিপি.",
+        "- **Mirror the owner's language** — analysis, status, plans,\n"
+        "  discussion, and handoff prose follow the language the owner\n"
+        "  writes in. A fixed contract (e.g. one script only) is an\n"
+        "  install-time pin, not the kit default.",
+    ),
+    ("বাংলা লিপি reply contract", "the reply-language contract"),
+    (
+        "verify-first, Bengali reasoning, senior-level framing",
+        "verify-first, mirrors the owner's language, senior-level "
+        "framing",
+    ),
+    ("mirone_governance_blueprint/", "governance-blueprint/"),
+)
+
 # Case-preserving bare-word net for residual brand references left after
 # the ordered subs above (`mirone`→`aegis`, `MirOne`→`Aegis`,
 # `MIRONE`→`AEGIS`). Never touches identifiers (`pm2_as_mirone`-style are
@@ -306,7 +343,7 @@ def _target_rel(rel: str) -> str:
 
 
 def transform(text: str) -> str:
-    for old, new in PRE_SUBS + BRAND_SUBS + DEPLOY_SUBS:
+    for old, new in PRE_SUBS + BRAND_SUBS + DEPLOY_SUBS + LANG_SUBS:
         text = text.replace(old, new)
     return BARE_MIRONE_RE.sub(_bare_sub, text)
 

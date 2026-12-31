@@ -18,7 +18,7 @@ Full security: `aegis-agent-security.mdc`. Enterprise flow: `aegis-enterprise-ch
 
 ## Reply language
 
-Agent prose (analysis, status, plans, handoff) is written in **বাংলা লিপি** — never romanized Banglish; owner may type Banglish. Code, commands, paths, identifiers stay English. (Baseline: `docs/owner-collab-doctrine.md` §3.)
+Agent prose (analysis, status, plans, handoff) mirrors the owner's language. Code, commands, paths, identifiers stay English. (Baseline: `docs/owner-collab-doctrine.md` §3.)
 
 ## Vocabulary → agent action
 
@@ -110,7 +110,7 @@ Run this **before every `git commit`** and again **before every `git push`**. Do
 - [ ] Prefer one push tip (batch plan SHA stamps into the feature commit) — rapid stamp-commit bursts can race Actions checkout.
 - [ ] **Stamp forward, not backward** — complete the anchor **Plan progress** row *before* the push: `Commit SHA` = `git rev-parse HEAD` of the phase commit (deterministic — it becomes the origin SHA when the push lands), `Pushed?` = `yes (this push)` (self-fulfilling — the claim only exists on origin if the push succeeded). A commit cannot embed its own SHA, so the push tip is recorded in the chat handoff (`git log -1 origin/main --format=%H`) and retro-stamped by the next anchor edit. **Never dedicate a push to a stamp-only docs commit** — it rides the phase push or the next push; every push runs the full gate, so a stamp-only push re-runs the whole suite for metadata. `no` is only for an intentionally-deferred push — a stamp commit riding a batch push must flip every carried `no` cell to `yes (this push)` first; leaving `no` after the push lands is a guaranteed stale-claim window (learned 2026-12-28, R16 recurrence).
 - [ ] **Do not run `python scripts/pre_push_gate.py` manually as a pre-check** — the hook runs the identical ladder on the push itself; manual pre-push checks are the targeted items above (Ruff ratchet, matching CI gates, migration state).
-- [ ] **Governance blueprint drift** — when the push changes `.cursor/rules/`, `AGENTS.md`, `.agent.md`, or `docs/` governance files, sync `mirone_governance_blueprint/` per its `README-INSTALL.md` file map (parity diff on synced files) **before** the final push — when the kit is present on this clone (it is gitignored machine-local; a fresh clone without it skips this step).
+- [ ] **Governance blueprint drift** — when the push changes `.cursor/rules/`, `AGENTS.md`, `.agent.md`, or `docs/` governance files, sync `governance-blueprint/` per its `README-INSTALL.md` file map (parity diff on synced files) **before** the final push — when the kit is present on this clone (it is gitignored machine-local; a fresh clone without it skips this step).
 
 ### Hard stops (never commit/push)
 

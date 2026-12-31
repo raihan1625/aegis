@@ -29,7 +29,7 @@ Read and follow (same list as `.agent.md`):
 - `docs/domain-ownership.md` — domain seats and elevated review
 - `docs/rule-examples/architecture-roadmap.md` — horizon/decision ledger (baseline floor, NOW/LATER+triggers, NEVER, candidates, egress)
 - `docs/ads-truth-doctrine.md` — Meta ads/pixel reasoning baseline (required before ads/CAPI/OmniAds work)
-- `docs/owner-collab-doctrine.md` — owner working style baseline (verify-first, Bengali reasoning, senior-level framing)
+- `docs/owner-collab-doctrine.md` — owner working style baseline (verify-first, mirrors the owner's language, senior-level framing)
 
 ## Before implementation
 

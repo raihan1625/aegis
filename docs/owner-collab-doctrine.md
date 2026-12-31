@@ -56,9 +56,10 @@ apply it, and **upgrade it** when new owner patterns emerge.
 
 - **Verify before claiming** — read code/template/model before asserting
   behavior. A wrong UI/feature claim costs more trust than a slow answer.
-- **Bengali script (বাংলা লিপি), never romanized Banglish** — analysis,
-  status, plans, discussion, and handoff prose in actual Bengali script.
-  Owner may write Banglish; agent reads it fine and replies in বাংলা লিপি.
+- **Mirror the owner's language** — analysis, status, plans,
+  discussion, and handoff prose follow the language the owner
+  writes in. A fixed contract (e.g. one script only) is an
+  install-time pin, not the kit default.
   Code, commands, file paths, and technical identifiers stay English.
 - **Merchant benefit framing** — every phase ends with "what the merchant
   gets", not "what was built".
@@ -76,7 +77,7 @@ apply it, and **upgrade it** when new owner patterns emerge.
 - **Model routing is owner-side** — the owner picks the model per session
   (default SWE-2 High for implementation; a cheaper tier is acceptable
   for `check`/`pack` triage). Agents do not lobby for a model; the
-  বাংলা লিপি reply contract and the verify-first rules are
+  the reply-language contract and the verify-first rules are
   model-independent.
 
 ## §4 What they value in output
