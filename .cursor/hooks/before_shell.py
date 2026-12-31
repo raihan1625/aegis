@@ -32,6 +32,7 @@ from common import (  # noqa: E402
     references_secret_file,
     session_is_live,
     session_is_local,
+    sibling_write_asked,
 )
 
 
@@ -78,6 +79,18 @@ def decide(payload: dict) -> dict:
             ".agent.md, .cursorrules) — owner approve-click required.",
             "Policy-layer edits ask the owner on screen per call; deep gates "
             "still need integrity/UNLOCK.",
+        )
+
+    # Sibling-session clearance: a resolved write target under a declared
+    # sibling root whose beacon is fresh drops to the ask tier — the owner
+    # approve-click is the clearance. Deny tiers already ran.
+    busy = sibling_write_asked(command, root, eff_cwd)
+    if busy is not None:
+        return ask_strict(
+            f"sibling session active at {busy} — approve = clearance",
+            f"Beacon {busy}/.agent-session is fresh; the sibling repo "
+            "has a live session. Approve-click grants clearance for this "
+            "write.",
         )
 
     if is_bare_pm2(command):

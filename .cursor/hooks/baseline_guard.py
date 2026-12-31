@@ -32,6 +32,9 @@ from common import (  # noqa: E402
     ratchet_sites_growth_reason,
     read_stdin_json,
     restricted_path_blocked,
+    sibling_busy_root,
+    sibling_file_asked,
+    sibling_roots,
 )
 
 
@@ -112,6 +115,24 @@ def decide_pre_tool_use(payload: dict) -> dict:
             ".agent.md, .cursorrules) — owner approve-click required.",
             "Policy-layer edits ask the owner on screen per call; deep gates "
             "still need integrity/UNLOCK.",
+        )
+
+    # Sibling-session clearance: the write path or any patch target under
+    # a declared sibling root with a fresh beacon -> ask tier. Deny tiers
+    # already ran (TOP SECRET precedence preserved).
+    busy = sibling_file_asked(path, root)
+    if busy is None:
+        siblings = sibling_roots(root)
+        for t in targets:
+            busy = sibling_busy_root(t, siblings)
+            if busy is not None:
+                break
+    if busy is not None:
+        return ask_strict(
+            f"sibling session active at {busy} — approve = clearance",
+            f"Beacon {busy}/.agent-session is fresh; the sibling repo "
+            "has a live session. Approve-click grants clearance for this "
+            "write.",
         )
 
     if any(is_ratchet_baseline_path(t) for t in targets):

@@ -65,11 +65,14 @@ from common import (  # noqa: E402
     is_ratchet_baseline_path,
     is_restricted_path,
     mentions_live_db,
+    project_root_from_payload,
     read_stdin_json,
     references_secret_file,
     session_is_live,
     session_is_local,
+    touch_session_beacon,
     unlock_active,
+    write_session_beacon,
 )
 
 _PATCH_FILE_RE = re.compile(
@@ -967,6 +970,9 @@ def _session_context_decide(payload: dict) -> dict | None:
     # path. None = emit nothing.
     if ev not in ("SessionStart", "PostCompaction"):
         return None
+    # Live-session beacon: (re)write <root>/.agent-session on session
+    # boundaries. File I/O only — compact events still reject stdout.
+    write_session_beacon(project_root_from_payload(payload))
     return {
         "hookSpecificOutput": {
             "hookEventName": ev,
@@ -1122,6 +1128,9 @@ def main() -> int:
         if kind not in _KINDS:
             emit({"decision": "approve"})
             return 0
+        # Busy beacon heartbeat: every gated call refreshes mtime so a
+        # sibling repo can see this session is live (any verdict counts).
+        touch_session_beacon(project_root_from_payload(payload))
         violation = _integrity_violation(Path(_session_cwd(payload)))
         if violation:
             out = {

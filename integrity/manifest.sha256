@@ -3,13 +3,13 @@
 #   sha256sum .cursor/hooks/*.py .cursor/hooks.json .devin/hooks.v1.json .devin/config.json scripts/pre_push_gate.py scripts/git-hooks/pre-push > integrity/manifest.sha256
 #   then restore this header. tests/conftest.check_integrity_manifest verifies it EOL-independently.
 # Verification runs inside devin_adapter.main() on every gated call.
-40631b3898b4044b10262214e127b693b77e1900d6b2b46ca1159dc07a17d877 *.cursor/hooks/baseline_guard.py
+2d24b1713bf69e98e86cd38ce8e3baddc1425526e0bffb9b37deb08467cdcb55 *.cursor/hooks/baseline_guard.py
 70f41a016200a27259128c99bf76ef16bf16557d5fd73107492a7b5293dd0edf *.cursor/hooks/before_read_file.py
-e8cd7694400c54d089afc81c588ff34ef0764dc13865e58a252ea6a218724a6c *.cursor/hooks/before_shell.py
+91671d3235afa81295198ba461e3dea716d3322b1dc79c38dfe1b7866f85b15b *.cursor/hooks/before_shell.py
 362604d00e7fa6f9966a3c36a4abc25c6287c93bd38d78efb6ac30de2ee85d5f *.cursor/hooks/before_submit_prompt.py
-0bd4716da15d789cc4ef49772a6d348c19e2f3bd8721f5147c87d243033a3757 *.cursor/hooks/common.py
-a8400bb5f3e316594ba29ed0ff3e23a417e782c9fa6e2c75104c151365a220b9 *.cursor/hooks/devin_adapter.py
-90ad0495a36fff9e9a391b7b97319dc444ec33a972094c527f1386429f099c47 *.cursor/hooks/run_matrix.py
+137404d17508a999eed5669a271e9299e5a8733b055b49f7a7b1173ad934eccf *.cursor/hooks/common.py
+68519ca6004853fb7cc96a2453db71dbc0bde9bb7c1b80db272765250a947dcf *.cursor/hooks/devin_adapter.py
+8e82ca2535c20ddc0bf445ad73b395bb224529d78579a2ba0080251ff335155d *.cursor/hooks/run_matrix.py
 43a72f18aa77d87174b859ce32b367c9afda57df0697fc23d845ea4778cf23d4 *.cursor/hooks.json
 f7ccfc61842b8557fdcb9ae0b0718c176b7d53a2929d43a75faa1e6c2a282c92 *.devin/hooks.v1.json
 7aef3e17e14eb3f0d97cf54453f2a8f7c790595f71dbecad8e13805a495cf8c5 *.devin/config.json

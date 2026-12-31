@@ -1,0 +1,7 @@
+# Sibling roots for the matrix I-block — relative entries resolve
+# against the session root (sib_session_root).
+../sib_busy
+../sib_stale
+
+# declared but nonexistent — beacon absent => inert
+../sib_none

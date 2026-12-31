@@ -8,7 +8,9 @@ Usage (from repo root):
 from __future__ import annotations
 
 import json
+import os
 import sys
+import time
 from functools import partial
 from pathlib import Path
 
@@ -21,7 +23,7 @@ from baseline_guard import decide_pre_tool_use  # noqa: E402
 from before_read_file import decide as decide_read  # noqa: E402
 from before_shell import decide as decide_shell  # noqa: E402
 from before_submit_prompt import decide as decide_prompt  # noqa: E402
-from common import baseline_raise_reason  # noqa: E402
+from common import BEACON_TTL_SECONDS, baseline_raise_reason  # noqa: E402
 from devin_adapter import decide as decide_devin  # noqa: E402
 
 TESTDATA = HOOKS_DIR / "testdata"
@@ -1132,6 +1134,60 @@ def main() -> int:
         rows.append((case_id, expected, got))
         if got != expected:
             failures.append(f"{case_id}: expected={expected} got={got} result={res}")
+
+    # Sibling-session clearance (2026-12-31): a declared sibling root whose
+    # .agent-session beacon is fresh downgrades writes into it to the ask
+    # tier. Fixture: sib_session_root/.agent-siblings declares ../sib_busy,
+    # ../sib_stale and a nonexistent ../sib_none (relative entries resolve
+    # against the session root); beacons are committed empty and stamped at
+    # runtime — fresh=now, stale=now-TTL-60. Deny precedence: I5 must deny.
+    _SIB_ROOT = REPO / ".cursor" / "hooks" / "testdata" / "sib_session_root"
+    _SIB_BUSY = REPO / ".cursor" / "hooks" / "testdata" / "sib_busy"
+    _SIB_STALE = REPO / ".cursor" / "hooks" / "testdata" / "sib_stale"
+    _SIB_NONE = REPO / ".cursor" / "hooks" / "testdata" / "sib_none"
+    _fresh = time.time()
+    _stale = _fresh - BEACON_TTL_SECONDS - 60
+    os.utime(_SIB_BUSY / ".agent-session", (_fresh, _fresh))
+    os.utime(_SIB_STALE / ".agent-session", (_stale, _stale))
+    for case_id, path, expected in [
+        ("I1_ask_file_busy_sibling", str(_SIB_BUSY / "f.txt"), "ask"),
+        ("I2_allow_file_stale_beacon", str(_SIB_STALE / "f.txt"), "allow"),
+        ("I3_allow_file_no_beacon", str(_SIB_NONE / "f.txt"), "allow"),
+        ("I4_allow_file_nonsibling_target", str(Path(_VOID) / "f.txt"), "allow"),
+        (
+            "I5_deny_beats_ask_topsecret_busy",
+            str(_SIB_BUSY / ".cursor" / "hooks" / "x.py"),
+            "deny",
+        ),
+    ]:
+        res = decide_devin(
+            "baseline_pre",
+            {
+                "hook_event_name": "PreToolUse",
+                "tool_name": "write",
+                "tool_input": {"file_path": path, "content": "{}"},
+                "cwd": str(_SIB_ROOT),
+                "workspace_roots": [str(_SIB_ROOT)],
+            },
+        )
+        got = _perm(res)
+        rows.append((case_id, expected, got))
+        if got != expected:
+            failures.append(f"{case_id}: expected={expected} got={got} result={res}")
+
+    res = decide_shell(
+        {
+            "command": 'echo x > "' + str(_SIB_BUSY / "f.txt") + '"',
+            "cwd": str(_SIB_ROOT),
+            "workspace_roots": [str(_SIB_ROOT)],
+        }
+    )
+    got = _perm(res)
+    rows.append(("I6_ask_shell_busy_sibling", "ask", got))
+    if got != "ask":
+        failures.append(
+            f"I6_ask_shell_busy_sibling: expected=ask got={got} result={res}"
+        )
 
     # Process-level hard-block checks — empty or malformed stdin MUST exit
     # non-zero with a deny/block/continue:false verdict (fail-closed patch).

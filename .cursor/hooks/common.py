@@ -6,6 +6,8 @@ import json
 import os
 import re
 import sys
+import time
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
@@ -621,6 +623,109 @@ def root_covering(file_path: str | None, roots: list | None) -> Path | None:
         if rn and (norm == rn or norm.startswith(rn + "/")):
             return Path(str(r))
     return None
+
+
+# Sibling-session clearance (2026-12-31): two agents on two repos sharing
+# the governance kernel collided silently — a busy sibling declares itself
+# through an untracked beacon, and writes under a busy sibling root drop
+# to the ask tier (owner approve-click = clearance). Deny precedence is
+# preserved: TOP SECRET denies run before any sibling ask.
+AGENT_SESSION_REL = Path(".agent-session")
+AGENT_SIBLINGS_REL = Path(".agent-siblings")
+BEACON_TTL_SECONDS = 2700
+
+
+def write_session_beacon(root: Path | None) -> None:
+    """SessionStart/PostCompaction: (re)write <root>/.agent-session as the
+    live-session beacon. OSError-guarded — beacon I/O must never break a
+    verdict or a hook emission."""
+    if root is None:
+        return
+    try:
+        payload = {
+            "started": datetime.now(timezone.utc).isoformat(),
+            "pid": os.getpid(),
+        }
+        (Path(root) / AGENT_SESSION_REL).write_text(
+            json.dumps(payload), encoding="utf-8"
+        )
+    except OSError:
+        pass
+
+
+def touch_session_beacon(root: Path | None) -> None:
+    """Refresh beacon mtime on every gated call — busy means emitting."""
+    if root is None:
+        return
+    try:
+        os.utime(Path(root) / AGENT_SESSION_REL, None)
+    except OSError:
+        pass
+
+
+def sibling_roots(root: Path | None) -> list[Path]:
+    """Declared sibling roots from <root>/.agent-siblings — one root per
+    line, '#' comments and blank lines skipped. Untracked machine-local
+    file; the kit ships nothing so machine topology never enters git.
+    Relative entries resolve against root."""
+    out: list[Path] = []
+    if root is None:
+        return out
+    try:
+        text = (Path(root) / AGENT_SIBLINGS_REL).read_text(encoding="utf-8")
+    except OSError:
+        return out
+    for raw in text.splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#"):
+            continue
+        p = Path(line)
+        out.append(p if p.is_absolute() else (Path(root) / p).resolve())
+    return out
+
+
+def sibling_busy_root(file_path: str | None, siblings: list | None) -> Path | None:
+    """The declared sibling root containing file_path whose beacon is
+    fresh (< BEACON_TTL_SECONDS), else None. Stale or absent beacons
+    leave the target inert."""
+    norm = normalize_path(file_path)
+    if not norm:
+        return None
+    now = time.time()
+    for sib in siblings or []:
+        sn = normalize_path(str(sib)).rstrip("/")
+        if not sn or not (norm == sn or norm.startswith(sn + "/")):
+            continue
+        try:
+            mtime = (Path(sib) / AGENT_SESSION_REL).stat().st_mtime
+        except OSError:
+            continue
+        if now - mtime < BEACON_TTL_SECONDS:
+            return Path(sib)
+    return None
+
+
+def sibling_write_asked(command: str, root: Path | None, cwd: Path | None = None) -> Path | None:
+    """Shell write-op whose resolved target sits under a declared sibling
+    root with a live beacon -> that root. Same target-resolution loop as
+    governance_write_blocked; callers run all deny tiers first."""
+    siblings = sibling_roots(root)
+    if not siblings:
+        return None
+    base = cwd or root
+    for _op, target in _write_targets(command or ""):
+        resolved = _resolve_write_target(target, base)
+        if resolved is None:
+            continue
+        busy = sibling_busy_root(str(resolved), siblings)
+        if busy is not None:
+            return busy
+    return None
+
+
+def sibling_file_asked(file_path: str | None, root: Path | None) -> Path | None:
+    """File-tool write target under a busy declared sibling -> that root."""
+    return sibling_busy_root(file_path, sibling_roots(root))
 
 
 # User-global agent config dirs (Devin plan files/extensions, Cursor
