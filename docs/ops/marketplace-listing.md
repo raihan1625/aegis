@@ -49,13 +49,14 @@ fails `validate.py --fetch` and review.
 
 ## Current state (update on every touch)
 
-- Pin: `4899a65` (`v0.2.3`) — wrapper tip `beeed00` on
+- Pin: `cedfdfb` (`v0.2.4`) — wrapper tip `88f47a7` on
   `raihan1625/devin-marketplace` `add-aegis-plugin` (2026-12-31)
 - Listing description: compliant one-liner, mirrors vendor manifest
 - `statusCheckRollup`: empty — first-time-contributor approval pending
-- PR #423 comments (latest 3, 2026-12-31): demo video embed +
-  `139→153` caption; dev.to post link + YouTube mirror;
-  `docs/hook-surface-map.md` reviewer pointer
+- PR #423 comments (latest, 2026-12-31): v0.2.4 pin bump + evidence
+  trail (threat-model, integrity CI green runs, probe verdict,
+  coverage detector); earlier: demo video, dev.to post + YouTube,
+  hook-surface-map pointer
 - Release: `v0.2.3` tag → `4899a65685c096546e1db5bf99c59084f42617dc`,
   release notes carry inline demo + YouTube
   (`https://youtu.be/kn3FnLaCoDo`)
