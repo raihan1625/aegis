@@ -158,3 +158,4 @@ evidence`. Drift between checks is the point — stale rows surface here.
 | 2026-12-31 | 2 (CI half) — **item closed** | `.github/workflows/integrity.yml` landed: manifest + UNLOCK-absent + sealed-clean + 153-case matrix on every push | workflow file + local run OK (12 seals) |
 | 2026-12-31 | 5 — **closed (gated)** | spawned `-p` child: exec + write sealed attempts both denied; ledger rows 11:29:40/42Z; no file created | `subagent-probe.atif.json` + `gate-events.jsonl` + probe prompt doc |
 | 2026-12-31 | 4 — **closed (detector live)** | seen-tools recorder + `TOOL COVERAGE DRIFT` injection; J1–J3 matrix pinned | `devin_adapter.py` `_record_seen_tool`/`_tool_coverage_line`; 156 cases green |
+| 2026-12-31 | 2 (post-close proof) | integrity CI caught a real bug on its first run — POSIX env-read deny gap, fixed `b8d2c29`, run green | gh runs 52958985557 (fail) → 52959846482 (pass) |

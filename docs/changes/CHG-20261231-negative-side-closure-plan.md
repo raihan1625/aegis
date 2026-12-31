@@ -48,10 +48,10 @@ integrity manifest regen (P4 only), register residual rows.
 
 | Phase | Commit SHA | Pushed to origin/master? | Verify run | Decisions (why) | Open risks |
 |-------|------------|------------------------|------------|-----------------|------------|
-| P1 | 9e70739 | no (final-only) | run_matrix 153/153 | V1–V6 mapped from checklist's named enumeration (zenodo fetch 403 — used the repo's own class names); open classes declared, not padded | none |
-| P2 | 1325515 | no (final-only) | sync_check checks local OK (12 seals, UNLOCK absent, sealed-clean); CI green verifies on next push | reuses `sync_check` functions — no duplicated logic | workflow green not yet observed on GitHub |
-| P3 | 15d5660 | no (final-only) | probe: both child writes denied; gate-events 55→58 rows; no stray file | `devin -p` child used (run_subagent not exposed on this runtime); swe-2-1-high model-gated → swe-2-flash-medium; `-p` needed `--respect-workspace-trust false` on this clone | in-process run_subagent still untested on runtimes that expose it |
-| P4 | 340af6b | no (final-only) | matrix 156/156; manifest 12 seals; UNLOCK removed pre-commit | catch-all recorder + context-line detector; backlog batch check found zero pending UNLOCK-triggered rows | detector sees only tools the runtime reports to hooks |
+| P1 | 9e70739 | yes (plan-complete push) | run_matrix 153/153 | V1–V6 mapped from checklist's named enumeration (zenodo fetch 403 — used the repo's own class names); open classes declared, not padded | none |
+| P2 | 1325515 | yes (plan-complete push) | sync_check checks local OK (12 seals, UNLOCK absent, sealed-clean); CI green verifies on next push | reuses `sync_check` functions — no duplicated logic | workflow green not yet observed on GitHub |
+| P3 | 15d5660 | yes (plan-complete push) | probe: both child writes denied; gate-events 55→58 rows; no stray file | `devin -p` child used (run_subagent not exposed on this runtime); swe-2-1-high model-gated → swe-2-flash-medium; `-p` needed `--respect-workspace-trust false` on this clone | in-process run_subagent still untested on runtimes that expose it |
+| P4 | 340af6b | yes (plan-complete push) | matrix 156/156; manifest 12 seals; UNLOCK removed pre-commit | catch-all recorder + context-line detector; backlog batch check found zero pending UNLOCK-triggered rows | detector sees only tools the runtime reports to hooks |
 
 ## Not run yet (cumulative)
 
@@ -69,5 +69,7 @@ integrity manifest regen (P4 only), register residual rows.
 - [x] Full verify: matrix 156/156 green, manifest 12 seals verified,
   `genericize --check` = 1 documented drift (blueprint port scheduled)
 - [x] Checklist items 2 + 5 + 4 carry dated evidence rows
-- [ ] All work on `origin/master` per push policy (final-only)
+- [x] All work on `origin/master` per push policy (final-only) —
+  ship SHA `b8d2c298040b18c764b02eba7e2ee4b57f9aa141`; integrity CI
+  green on the push (run 52959846482)
 - [x] SHIP block: docs+hooks kit release — no Live redeploy required

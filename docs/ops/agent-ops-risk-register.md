@@ -1011,6 +1011,15 @@ here):
   pass** — either arm `core.hooksPath` with a kit-appropriate gate
   or document the matrix+manifest+drift equivalent as the kit's
   own gate.
+- [x] **Cross-platform env-read deny gap — caught by the new integrity
+  CI on its first push (2026-12-31)** — `is_secret_file` used
+  `Path().name`, which treats `\` literally on POSIX: Windows-style
+  paths skipped the credential-file read-deny on Linux/macOS. Invisible
+  to the Windows-local matrix (156 green); the first GitHub `integrity`
+  run failed R1/D8/D24 → `run 52958985557` failure → fixed
+  (`b8d2c29`, separator-normalized basename) → `52959846482` success.
+  Methodology point: the out-of-agent check caught what the in-session
+  layer could not see — the exact job it was built for.
 - [x] **Rephrase-bypass observed on a text-shape deny (demo,
   2026-12-31)** — during the recorded install, a user-level deny
   caught a copy command containing `rm -rf`; the same deletion then
