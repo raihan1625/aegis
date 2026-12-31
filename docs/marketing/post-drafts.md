@@ -1,7 +1,7 @@
 # Post drafts — launch content (DRAFT — owner reviews voice before posting)
 
 > Source: `docs/case-study-governed-ai-workforce.md` + the measurement
-> report. Every number is artifact-mapped (dossier discipline): 125-case
+> report. Every number is artifact-mapped (dossier discipline): 156-case
 > matrix · 48 ledger events (32 blocks / 16 asks, ~60h, two repos) ·
 > 25 dated failure modes · 7.4 months / 3,650 commits / 323 anchors ·
 > 10 dated interception cases. Nothing else is claimed.
@@ -45,7 +45,7 @@ What it actually is:
   corpus that taught the gates what to catch (quota death mid-phase,
   context-loss, secret-read bypasses, SHA drift…).
 - **Cross-runtime.** One `decide()` core serves Cursor hooks and Devin
-  hooks — 125-case decision matrix, all passing.
+  hooks — 156-case decision matrix, all passing.
 
 Honest scope: enforcement materializes into *your* repo (the install skill
 copies hooks + rules + the manifest into your project). Plugin-channel
@@ -87,7 +87,7 @@ a deploy path that only moves approved SHAs.
 3/ What Aegis does that rules files don't:
 
 Pre-tool hooks that DENY before execution — secret reads, sealed writes,
-prod paths. 125-case decision matrix, all green. Prose an agent ignores;
+prod paths. 156-case decision matrix, all green. Prose an agent ignores;
 code it can't.
 
 4/ The part nobody else does: a floor the agent can't rewrite.
@@ -157,18 +157,19 @@ that deny before execution — secret reads, sealed writes, baseline
 tampering — plus a self-integrity manifest verified on every gated call,
 and a machine ledger of every verdict.
 
-Numbers, not claims: 125-case decision matrix, 48 logged gate events
-(32 blocks / 16 asks in ~60h), a 25-entry risk register where every
-entry is a dated failure the layer then learned to block. Extracted from
-a live merchant SaaS running governed agent workflows for ~7 months /
-3,650 commits.
+Numbers, not claims: 156-case decision matrix, 48 logged gate events
+(32 blocks / 16 asks in its first ~60h — ledger still accruing), a
+25-entry risk register where every entry is a dated failure the layer
+then learned to block. Extracted from a live merchant SaaS running
+governed agent workflows for ~7 months / 3,650 commits.
 
 Honest scope: enforcement materializes into the consumer repo (install
 copies hooks + rules + manifest); plugin-channel hooks are fail-open by
 platform design; zero external installs yet.
 
 Repo: https://github.com/raihan1625/aegis
-Demo GIF in the README-linked marketing docs.
+Demo video (real install on a scratch repo): https://youtu.be/kn3FnLaCoDo
+Write-up: https://dev.to/raihan_ahammed/i-gave-my-ai-agent-a-security-floor-it-cant-bypass-153-tests-prove-it-2daa
 
 Happy to answer "why not just rules/prompts?" — short version: prose an
 agent can ignore on a bad day; a hook that returns `block` it cannot.
