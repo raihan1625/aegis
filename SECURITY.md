@@ -35,6 +35,11 @@ Include:
   vulnerabilities in a consumer's own application code (report those to the
   deployment's owner)
 
+The honest claim boundary — which published bypass classes aegis covers,
+mitigates, or leaves open — lives in `docs/threat-model.md`. Reports about
+any class marked open there are still welcome; they are tracked residuals,
+not unknowns.
+
 ## Safe testing
 
 - Use a **local** development environment and test credentials only

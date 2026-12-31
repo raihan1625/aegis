@@ -1,0 +1,66 @@
+# Plan: CHG-20261231-negative-side-closure
+
+**Change ID:** CHG-20261231-negative-side-closure
+**Class:** M
+**Elevated:** security (P2 workflow + P4 hook script)
+**Owner:** Mir Md Raihan
+**Approver:** Mir Md Raihan (owner — named 2026-12-31, "prove us to Devin" directive)
+
+Link to Evidence Pack: `C:\Users\ABC\.devin\plans\plan-7050c8405731f8fa.md` (approved plan)
+
+## Goal
+
+Close every closable row in `docs/ops/risk-verification-checklist.md` with
+dated, checkable evidence: threat-model doc + CI manifest-verify (item 2),
+empirical subagent-inheritance probe (item 5), matcher coverage-drift
+detector (item 4). Monitor-only rows (1, 3, 6) stay trigger-gated — not faked.
+
+## Invariants
+
+Deterministic floors unchanged: the rules floor, `AGENTS.md`, the
+integrity seal set, `hooks.v1.json` matcher coverage, fail-closed
+semantics, append-only gate-event audit. UNLOCK window only
+owner-opened, agent-closed. **Declared invariant for P4:** sealed-deny
+coverage — the detector must not weaken any existing matcher or floor.
+
+## Blast radius
+
+`docs/` additions (threat-model, checklist edits), `.github/workflows/`
+(new workflow only — never edit `pytest.yml` consumer reference),
+`devin_adapter.py` + `run_matrix.py` hook scripts (P4 only, sealed),
+integrity manifest regen (P4 only), register residual rows.
+
+## Push policy
+
+- **Final only** — commit each phase locally; one push at plan complete.
+- Trigger watch: elevated surface (P4 hooks) may force a checkpoint push.
+
+## Phases
+
+| Phase | Scope (paths) | Verify (one command) | Status |
+|-------|---------------|----------------------|--------|
+| P1 | `docs/threat-model.md` (new), `docs/ops/risk-verification-checklist.md` §2 | `python .cursor/hooks/run_matrix.py` | pending |
+| P2 | `.github/workflows/integrity.yml` (new) | `python scripts/sync_check.py` + workflow lint | pending |
+| P3 | probe + checklist §5, register row, `docs/hook-surface-map.md` | probe evidence in gate-events log | pending |
+| P4 | hook scripts + integrity manifest (UNLOCK window) | matrix + manifest verify | pending |
+
+## Plan progress (update every phase end)
+
+| Phase | Commit SHA | Pushed to origin/master? | Verify run | Decisions (why) | Open risks |
+|-------|------------|------------------------|------------|-----------------|------------|
+| | | | | | |
+
+## Not run yet (cumulative)
+
+- P4 gated on owner creating `integrity/UNLOCK`.
+- Vendor-absorption measurement report deferred: ≥30d `gate-events.jsonl`
+  data matures ~2026-01-28.
+- Name collision + PR #423 = monitor-only (quarterly verify / maintainer).
+
+## Acceptance (plan complete)
+
+- [ ] Pre-commit/pre-push gate passed (`aegis-short-command.mdc`)
+- [ ] Full verify: matrix 153+ green, manifest seals verified, `genericize --check` 0 unexplained drift
+- [ ] Checklist items 2 + 5 (+4 if UNLOCK) carry dated evidence rows
+- [ ] All work on `origin/master` per push policy
+- [ ] SHIP block: docs-only release — state "no redeploy required"
