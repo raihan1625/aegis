@@ -2,6 +2,7 @@
 integrity/UNLOCK
 integrity/gate-events.jsonl
 integrity/restricted-ops.log
+integrity/seen-tools.txt
 
 # Agent-session beacon + machine-local sibling declaration
 .agent-session

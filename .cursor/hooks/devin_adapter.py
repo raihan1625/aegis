@@ -16,7 +16,9 @@ Subcommands (argv[1]):
                  AEGIS_HOOK_DEBUG=1 logs raw payloads to
                     %TEMP%/aegis-hook-debug.jsonl
   scrub          PostToolUse (all tools)            -> updatedToolOutput with
-                    secrets redacted (value-only; never truncates)
+                    secrets redacted (value-only; never truncates);
+                    also records seen tool names to
+                    integrity/seen-tools.txt (coverage-drift detector)
 
 Stdin: Devin hook payload (hook_event_name, tool_name, tool_input, ...).
 Session cwd: payload "cwd" (matrix fixtures) -> DEVIN_PROJECT_DIR /
@@ -430,7 +432,111 @@ def _scrub_text(text: str) -> str:
     return text
 
 
+_SEEN_TOOLS_CAP = 200
+
+# Mirrors the "Deliberately ungated" table in docs/hook-surface-map.md —
+# names here are known-open surfaces; anything ELSE reaching a call with
+# no PreToolUse matcher is a new ungated runtime tool (the matcher-
+# staleness residual made visible). Keep in sync with that doc.
+_DECLARED_UNGATED_TOOLS = frozenset(
+    {
+        "webfetch",
+        "web_search",
+        "add_workspace_directory",
+        "request_scope",
+        "browser_preview",
+        "read_page_content",
+        "skill",
+        "todo_write",
+        "ask_user_question",
+        "get_output",
+        "read_subagent",
+        "kill_shell",
+        "mcp_list_tools",
+        "mcp_list_servers",
+        "close_browser_preview",
+    }
+)
+
+
+def _record_seen_tool(root: Path, tool_name: str) -> None:
+    """PostToolUse catch-all records every tool name the runtime reports
+    to hooks — the empirical inventory the coverage detector diffs
+    against the PreToolUse matchers. Deduped append (~one line per tool),
+    size-capped, fail-open: recording never affects the verdict. Caveat:
+    a tool the runtime never reports to ANY hook stays invisible here —
+    this detects tools that reach the hook bus, not tools that bypass it.
+    """
+    name = tool_name.strip()
+    if not name:
+        return
+    try:
+        log = Path(root) / "integrity" / "seen-tools.txt"
+        try:
+            existing = set(
+                log.read_text(encoding="utf-8", errors="replace").split()
+            )
+        except OSError:
+            existing = set()
+        if name in existing or len(existing) >= _SEEN_TOOLS_CAP:
+            return
+        with log.open("a", encoding="utf-8") as fh:
+            fh.write(name + "\n")
+    except OSError:
+        pass
+
+
+def _gated_tool_names(root: Path) -> set[str]:
+    """Tool names inside `.devin/hooks.v1.json` PreToolUse matchers —
+    regex alternations like `^(a|b|c)$` and `^x$` reduce to their literal
+    tool words. Missing/unparseable config -> empty set (detector then
+    reports every seen tool — correctly loud on a config gone missing)."""
+    cfg = Path(root) / ".devin" / "hooks.v1.json"
+    try:
+        data = json.loads(cfg.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return set()
+    names: set[str] = set()
+    for entry in data.get("PreToolUse") or []:
+        matcher = str((entry or {}).get("matcher") or "")
+        names.update(re.findall(r"[a-zA-Z][a-zA-Z0-9_]*", matcher))
+    return names
+
+
+def _tool_coverage_line(root: Path) -> str:
+    """Coverage-drift detector (checklist item 4, register matcher-
+    staleness row): names in integrity/seen-tools.txt that sit in no
+    PreToolUse matcher and are not declared-ungated are new ungated
+    runtime tools — silent when clean, one loud line when drift exists."""
+    try:
+        seen = {
+            l.strip()
+            for l in (
+                Path(root) / "integrity" / "seen-tools.txt"
+            ).read_text(encoding="utf-8", errors="replace").splitlines()
+            if l.strip() and not l.startswith("#")
+        }
+    except OSError:
+        return ""
+    if not seen:
+        return ""
+    drift = sorted(
+        seen - _gated_tool_names(root) - _DECLARED_UNGATED_TOOLS
+    )
+    if not drift:
+        return ""
+    return (
+        "TOOL COVERAGE DRIFT: tool(s) " + ", ".join(drift) + " reached a "
+        "call but sit in no PreToolUse matcher and are not declared-"
+        "ungated — add a matcher or declare them "
+        "(docs/hook-surface-map.md)."
+    )
+
+
 def _scrub_decide(payload: dict) -> dict:
+    _record_seen_tool(
+        Path(_session_cwd(payload)), str(payload.get("tool_name") or "")
+    )
     resp = payload.get("tool_response")
     if not isinstance(resp, dict):
         return {"decision": "approve"}
@@ -955,6 +1061,9 @@ def _context_block(payload: dict) -> str:
             f"Worktree: {dirty} changed file(s) — sibling check: "
             "commit explicit paths only, never -A/-a."
         )
+    drift = _tool_coverage_line(Path(cwd))
+    if drift:
+        lines.append(drift)
     return "\n".join(lines)
 
 

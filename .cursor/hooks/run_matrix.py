@@ -707,6 +707,68 @@ def main() -> int:
                 f"{case_id}: standing-backlog line {want!r} — ctx={ctx!r}"
             )
 
+    # Tool coverage-drift detector (checklist item 4, landed
+    # 2026-12-31 UNLOCK window): a tool name in integrity/seen-tools.txt
+    # that sits in no .devin/hooks.v1.json PreToolUse matcher and is not
+    # declared-ungated must surface one loud line; clean or absent data
+    # stays silent.
+    import tempfile as _tmpmod
+
+    _COV_CFG = {
+        "PreToolUse": [
+            {"matcher": "^exec$", "hooks": []},
+            {"matcher": "^(read|grep)$", "hooks": []},
+        ]
+    }
+    for case_id, cfg, seen_lines, want in [
+        (
+            "J1_coverage_drift_warns",
+            _COV_CFG,
+            ["exec", "brand_new_tool"],
+            "TOOL COVERAGE DRIFT",
+        ),
+        (
+            "J2_coverage_clean_quiet",
+            _COV_CFG,
+            ["exec", "read", "webfetch"],
+            None,
+        ),
+        ("J3_no_seenfile_silent", _COV_CFG, None, None),
+    ]:
+        ok = False
+        with _tmpmod.TemporaryDirectory() as troot:
+            try:
+                tpath = Path(troot)
+                (tpath / ".devin").mkdir()
+                (tpath / ".devin" / "hooks.v1.json").write_text(
+                    json.dumps(cfg), encoding="utf-8"
+                )
+                if seen_lines is not None:
+                    (tpath / "integrity").mkdir()
+                    (tpath / "integrity" / "seen-tools.txt").write_text(
+                        "\n".join(seen_lines) + "\n", encoding="utf-8"
+                    )
+                res = decide_devin(
+                    "session_context",
+                    {"hook_event_name": "SessionStart", "cwd": str(tpath)},
+                )
+                ctx = str(
+                    ((res or {}).get("hookSpecificOutput") or {}).get(
+                        "additionalContext"
+                    )
+                    or ""
+                )
+                ok = (
+                    want is None and "TOOL COVERAGE" not in ctx
+                ) or (want is not None and want in ctx)
+            except Exception as exc:  # noqa: BLE001
+                failures.append(f"{case_id}: raised {exc!r}")
+        rows.append((case_id, "ok", "ok" if ok else "fail"))
+        if not ok:
+            failures.append(
+                f"{case_id}: coverage line {want!r} — ctx={ctx!r}"
+            )
+
     # Model-drift injection (W1d): sessions.db `model` is injected on every
     # SessionStart/PostCompaction; when the hop's first prompt names a live
     # chain.json whose authorized set excludes that model, the context must

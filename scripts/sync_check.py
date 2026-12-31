@@ -42,7 +42,12 @@ SEALED_FILES = (
     "scripts/pre_push_gate.py",
 )
 # Runtime-written files under integrity/ that are not sync artifacts.
-SEALED_RUNTIME = {"unlock", "gate-events.jsonl", "restricted-ops.log"}
+SEALED_RUNTIME = {
+    "unlock",
+    "gate-events.jsonl",
+    "restricted-ops.log",
+    "seen-tools.txt",
+}
 
 DRIFT_RE = re.compile(r"(\d+) unexplained drift")
 MATRIX_RE = re.compile(r"All (\d+) cases passed")
