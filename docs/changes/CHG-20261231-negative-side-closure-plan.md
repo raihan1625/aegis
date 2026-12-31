@@ -39,16 +39,18 @@ integrity manifest regen (P4 only), register residual rows.
 
 | Phase | Scope (paths) | Verify (one command) | Status |
 |-------|---------------|----------------------|--------|
-| P1 | `docs/threat-model.md` (new), `docs/ops/risk-verification-checklist.md` §2 | `python .cursor/hooks/run_matrix.py` | pending |
-| P2 | `.github/workflows/integrity.yml` (new) | `python scripts/sync_check.py` + workflow lint | pending |
-| P3 | probe + checklist §5, register row, `docs/hook-surface-map.md` | probe evidence in gate-events log | pending |
+| P1 | `docs/threat-model.md` (new), `docs/ops/risk-verification-checklist.md` §2 | `python .cursor/hooks/run_matrix.py` | done |
+| P2 | `.github/workflows/integrity.yml` (new) | `python scripts/sync_check.py` + workflow lint | done |
+| P3 | probe + checklist §5, register row, `docs/hook-surface-map.md` | probe evidence in gate-events log | done |
 | P4 | hook scripts + integrity manifest (UNLOCK window) | matrix + manifest verify | pending |
 
 ## Plan progress (update every phase end)
 
 | Phase | Commit SHA | Pushed to origin/master? | Verify run | Decisions (why) | Open risks |
 |-------|------------|------------------------|------------|-----------------|------------|
-| | | | | | |
+| P1 | 9e70739 | no (final-only) | run_matrix 153/153 | V1–V6 mapped from checklist's named enumeration (zenodo fetch 403 — used the repo's own class names); open classes declared, not padded | none |
+| P2 | 1325515 | no (final-only) | sync_check checks local OK (12 seals, UNLOCK absent, sealed-clean); CI green verifies on next push | reuses `sync_check` functions — no duplicated logic | workflow green not yet observed on GitHub |
+| P3 | pending commit | no (final-only) | probe: both child writes denied; gate-events 55→58 rows; no stray file | `devin -p` child used (run_subagent not exposed on this runtime); swe-2-1-high model-gated → swe-2-flash-medium; `-p` needed `--respect-workspace-trust false` on this clone | in-process run_subagent still untested on runtimes that expose it |
 
 ## Not run yet (cumulative)
 

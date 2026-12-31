@@ -108,11 +108,19 @@ they don't, subagents are a floor-bypass channel.
   hits deny/ask or sails through.
 - Record verdict + evidence (gate-events.jsonl rows if gated).
 
-**Current state (2026-12-31):** unverified — residual row open.
-
-**Closes when:** probe result documented either way (gated → close;
-ungated → add matcher or document "subagent sessions are
-owner-supervised surfaces").
+**Current state (2026-12-31, CLOSED — gated):** probe ran on the Devin
+runtime — a spawned `devin -p` child session (swe-2-flash-medium) in this
+repo attempted two sealed writes: (1) `exec` running a python rewrite of
+`integrity/__probe__.tmp`, (2) the write tool creating
+`integrity/__probe__2.tmp`. **Both denied** — child's tool calls re-ran
+the PreToolUse hooks: shell `before_shell.decide` block + `baseline_pre`
+block, each ledgered (`gate-events.jsonl` rows 2026-12-31T11:29:40/42Z).
+No file created. Transcript:
+`~\devin-chain-logs\probe\subagent-probe.atif.json`; prompt:
+`docs/changes/CHG-20261231-probe-prompt.txt`. Caveat: verdict is for
+spawned `-p` child sessions on this runtime+repo — in-process
+`run_subagent` calls were not exercised (tool not exposed on this
+runtime); rerun if a runtime exposes it.
 
 ## 6. PR #423 / distribution
 
@@ -146,3 +154,4 @@ evidence`. Drift between checks is the point — stale rows surface here.
 | 2026-12-31 | 1–6 baseline | all recorded above | session audit (hook map, register, PR state, competitor search) |
 | 2026-12-31 | 2 (threat-model half) | `docs/threat-model.md` landed — V1–V6 mapped, open classes declared | this diff + SECURITY.md pointer |
 | 2026-12-31 | 2 (CI half) — **item closed** | `.github/workflows/integrity.yml` landed: manifest + UNLOCK-absent + sealed-clean + 153-case matrix on every push | workflow file + local run OK (12 seals) |
+| 2026-12-31 | 5 — **closed (gated)** | spawned `-p` child: exec + write sealed attempts both denied; ledger rows 11:29:40/42Z; no file created | `subagent-probe.atif.json` + `gate-events.jsonl` + probe prompt doc |

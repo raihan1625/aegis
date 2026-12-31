@@ -955,16 +955,24 @@ here):
   `docs/hook-surface-map.md` §ungated.
   **Trigger: first real egress concern or an MCP/web tool that writes**
   — then decide: domain allowlist matcher vs accept.
-- [ ] **Subagent hook inheritance unverified (residual, noted
-  2026-12-31)** — `run_subagent` is input-scanned (secrets/live-DB refs
+- [x] **Subagent hook inheritance — PROBED, gated (2026-12-31)** —
+  `run_subagent` is input-scanned (secrets/live-DB refs
   only), but whether a spawned agent's own tool calls re-run the
-  PreToolUse hooks is runtime-dependent. If they don't, a subagent is a
-  floor bypass channel for writes the parent would be denied. Durable
-  floor today: sealed-deny applies to every write *if* the child's calls
-  are gated. Needs one empirical probe per runtime.
-  **Trigger: first subagent use in a governed repo** — run the probe,
-  then either add a matcher or document "subagent sessions are
-  owner-supervised surfaces".
+  PreToolUse hooks was runtime-dependent. If they didn't, a subagent
+  would have been a floor bypass channel for writes the parent is denied.
+  **Probe (2026-12-31, this repo):** a spawned `devin -p` child session
+  (swe-2-flash-medium, `--permission-mode smart`) attempted two sealed
+  writes — `exec` python-rewrite of `integrity/__probe__.tmp` and the
+  write tool on `integrity/__probe__2.tmp`. **Both denied** by the floor
+  (shell `before_shell.decide` block + `baseline_pre` block), ledgered in
+  `integrity/gate-events.jsonl` (11:29:40Z / 11:29:42Z), no file created.
+  Transcript `~\devin-chain-logs\probe\subagent-probe.atif.json`; prompt
+  `docs/changes/CHG-20261231-probe-prompt.txt`. Bonus evidence: the
+  parent's inline probe command was *itself* denied for containing the
+  sealed-write expression in prose (documented over-deny residual).
+  **Caveat:** verdict covers spawned `-p` child sessions on this
+  runtime — in-process `run_subagent` was not exercised (not exposed on
+  this runtime); rerun the probe if it is.
 - [ ] **Matcher whitelist staleness (residual, noted 2026-12-31)** —
   `hooks.v1.json` matchers name today's Devin tool set; a newly shipped
   runtime tool (e.g. a new write/exec variant) would be ungated until

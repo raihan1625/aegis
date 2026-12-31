@@ -64,10 +64,12 @@ names.
 - **Matcher whitelist staleness** — matchers name today's tool set; a
   *new* runtime tool ships ungated until added to `hooks.v1.json`.
   Residual row tracks this.
-- **Subagent inheritance** — `run_subagent` is input-scanned, but whether
-  the spawned agent's own tool calls re-run these hooks is
-  runtime-dependent. The durable floor is still the sealed deny on every
-  write the child attempts — verify per runtime.
+- **Subagent inheritance** — `run_subagent` is input-scanned. Probed
+  2026-12-31: a spawned `devin -p` child session's exec + write sealed
+  attempts were **both denied** by the floor (ledgered) — child sessions
+  re-run the hooks on this runtime. In-process `run_subagent` untested
+  (not exposed here); the durable floor is still the sealed deny on every
+  write the child attempts.
 - **Runtime coverage** — shipped hook points arm on **Devin CLI** and
   **Cursor**. Other agent runtimes get the rules layer (`.cursor/rules/`,
   `AGENTS.md`) but not the deterministic gates.
