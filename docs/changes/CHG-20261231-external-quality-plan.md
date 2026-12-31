@@ -45,7 +45,7 @@ local `git config core.hooksPath` (untracked).
 |-------|---------------|----------------------|--------|
 | P1 | `scripts/pre_push_gate.py`, `integrity/manifest.sha256`, register row, local `core.hooksPath` | `python scripts/pre_push_gate.py` (kit ladder) + `python .cursor/hooks/run_matrix.py` | done |
 | P2 | `docs/guarantee-tiers.md` (new), `README-INSTALL.md`, `README.md` links | doc review + link check | done |
-| P3 | `E:\aegis-demo` install + probes, `docs/board/` evidence doc | demo `run_matrix` green + gate-events rows captured | pending |
+| P3 | `E:\aegis-demo` install + probes, `docs/board/` evidence doc | demo `run_matrix` green + gate-events rows captured | done |
 
 ## Plan progress (update every phase end)
 
@@ -60,11 +60,22 @@ local `git config core.hooksPath` (untracked).
   completes the arm). Until run, the gate self-run above is the evidence.
 - `genericize --check` = 3 declared drift — backport rides the next
   `E:\Project-1` UNLOCK window (register :991), then ratchet file → 0.
-- `TOOL COVERAGE DRIFT` live: `exit_plan_mode`, `write_plan` in
-  `seen-tools.txt` but undeclared — declaring needs sealed
+- `TOOL COVERAGE DRIFT` live: `exit_plan_mode`, `write_plan`, `glob`
+  in `seen-tools.txt` but undeclared — declaring needs sealed
   `_DECLARED_UNGATED_TOOLS` (devin_adapter.py) + hook-surface-map table
   row → next aegis UNLOCK window (register :976 trigger fired).
-- P3 untouched.
+  `glob` = runtime-reported name for `find_file_by_name` (recorded
+  during P3); it is *read-class* — likely belongs in the read matcher,
+  not the ungated set. Decide in the window.
+- Install-doc gaps found by the P3 demo (evidence doc F-1/F-2):
+  `skills/aegis-install` §1 doc list doesn't name `SECURITY.md`,
+  `docs/hook-surface-map.md`, `docs/threat-model.md`; README-INSTALL
+  §3 `.gitignore` list omits `.env` + runtime-ledger/beacon entries.
+  Doc fix = unsealed, rides any later pass.
+- Demo artifacts are machine-local, not pushed: `E:\aegis-demo`
+  (seed `0789c93`), `C:\Users\ABC\aegis-src-v024` (v0.2.4 worktree —
+  `git worktree remove` when done), `C:\Users\ABC\materialize_demo.py`,
+  `C:\Users\ABC\aegis-demo-probes\` payloads.
 
 ## Acceptance (plan complete)
 

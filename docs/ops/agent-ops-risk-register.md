@@ -1052,6 +1052,17 @@ here):
   installed" here, and the shipped tree tracks the working tree, not
   a released SHA. Public users fetch the repo normally — behavior
   differs only on this dev machine.
+  **Evidence (2026-12-31, CHG-20261231-external-quality P3):** n=2
+  install evidence produced from the *released tag* instead —
+  `git worktree` @ `cedfdfb` (v0.2.4) → `E:\aegis-demo` simulated
+  consumer → §1 materialize (160 files) → matrix 156/156 + manifest
+  12/12 + probes (env-read block, sealed-write block, benign-exec
+  approve, ledgered). Verbatim transcript + findings (§1 doc list
+  stale, §3 gitignore under-covers, released `pre_push_gate.py`
+  ImportErrors on conftest-miss — the unpushed P1 fix is needed):
+  `docs/board/2026-12-31-demo-install-evidence.md`. Framing is
+  simulated-consumer — **true external n=2 still rides PR #423 +
+  backlog row :845**, this doc does not claim adoption.
 
 **Note on archived acceptance checklists:** 108 of 323 archived anchors
 (measured 2026-12-29, `rg -l "^\- \[ \]" docs/changes/_archive/`) carried
