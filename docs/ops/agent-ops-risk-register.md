@@ -827,8 +827,8 @@ here):
 
 - [ ] **Marketplace listing maintenance** — `CognitionAI/devin-marketplace`
   PR #423 open (mergeable, awaiting first-time-contributor CI approval);
-  pin `47d62af` (`v0.2.2`), wrapper tip `4234f30`; `v0.2.3` pin bump
-  rides this release pass (SHA recorded in session handoff). Workflow,
+  pin `4899a65` (`v0.2.3`), wrapper tip `beeed00` (landed
+  2026-12-31 — `beeed0036499855bc23dfb0970d4d7581885f1e7`). Workflow,
   fork clone path, ordering rule, and merge-day checklist:
   `docs/ops/marketplace-listing.md`.
   **Trigger: maintainer comment or merge** → act per runbook (same-day
