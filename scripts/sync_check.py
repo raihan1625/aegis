@@ -238,9 +238,10 @@ def main() -> int:
                     metavar="SECTION=COUNT",
                     help="expected 'All N cases passed' per section "
                          "(mirone/blueprint/aegis); repeatable")
-    ap.add_argument("--expect-drift", type=int, default=0,
+    ap.add_argument("--expect-drift", type=int, default=None,
                     help="expected unexplained-drift count from "
-                         "genericize --check (default: 0)")
+                         "genericize --check (default: "
+                         "scripts/genericize.expected-drift, else 0)")
     args = ap.parse_args()
 
     expected: dict[str, int] = {}
@@ -256,11 +257,20 @@ def main() -> int:
     blueprint = args.blueprint_root or (mirone / "mirone_governance_blueprint")
     aegis = args.aegis_root
 
+    expect_drift = args.expect_drift
+    if expect_drift is None:
+        try:
+            expect_drift = max(0, int(
+                (aegis / "scripts" / "genericize.expected-drift")
+                .read_text(encoding="utf-8").strip()))
+        except (OSError, ValueError):
+            expect_drift = 0
+
     fails = 0
     fails += section("MIRONE", mirone, expected.get("mirone"), True, None)
     fails += section("BLUEPRINT", blueprint, expected.get("blueprint"), False, None)
     fails += section("AEGIS", aegis, expected.get("aegis"), True,
-                     (blueprint, args.expect_drift))
+                     (blueprint, expect_drift))
 
     if fails:
         print(f"\nSYNC NOT LANDED — {fails} failing row(s)")

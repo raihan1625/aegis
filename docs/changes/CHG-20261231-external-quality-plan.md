@@ -51,7 +51,7 @@ local `git config core.hooksPath` (untracked).
 
 | Phase | Commit SHA | Pushed to origin/master? | Verify run | Decisions (why) | Open risks |
 |-------|------------|------------------------|------------|-----------------|------------|
-| P1 | (commit at phase end) | no (final-only) | `pre_push_gate.py` self-run `[kit] 5/5 PASS`; matrix 156/156; manifest 12 seals; sync_check OK except sealed-clean (pre-commit) + genericize (expected-drift arg is gate-internal) | `_MissingConftest` placeholder over ImportError fallback — fail-closed, keeps consumer table buildable; declared-drift ratchet file `scripts/genericize.expected-drift`=3 (3 aegis-first drifts pending E:\Project-1 UNLOCK backport, register :991) | `git config core.hooksPath` is agent-denied by design — owner runs `git config core.hooksPath scripts/git-hooks` to finish arming this clone |
+| P1 | c821889 | no (final-only) | `pre_push_gate.py` self-run `[kit] 5/5 PASS`; matrix 156/156; manifest 12 seals; sync_check OK except sealed-clean (pre-commit) + genericize (expected-drift arg is gate-internal) | `_MissingConftest` placeholder over ImportError fallback — fail-closed, keeps consumer table buildable; declared-drift ratchet file `scripts/genericize.expected-drift`=3 (3 aegis-first drifts pending E:\Project-1 UNLOCK backport, register :991) | `git config core.hooksPath` is agent-denied by design — owner runs `git config core.hooksPath scripts/git-hooks` to finish arming this clone |
 
 ## Not run yet (cumulative)
 
