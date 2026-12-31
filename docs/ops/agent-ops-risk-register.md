@@ -707,7 +707,7 @@ owner decision or Live-side step, not agent code.
   mid-flight swap. **Trigger: next authorized auto-chain spawn** (piggyback
   on a real hop — no dedicated spawn needed). Result decides how much of
   the R24 residual the drift injection actually covers.
-- [ ] **Forward-sync: per-root UNLOCK scoping** — landed aegis-first
+- [x] **Forward-sync: per-root UNLOCK scoping** — landed aegis-first
   (2026-12-31, aegis UNLOCK window; MirOne sibling session was active so
   canonical was not touched). `root_covering` + per-target UNLOCK in
   `common.py`, `roots` threading in `before_shell.py`/`baseline_guard.py`,
@@ -716,6 +716,33 @@ owner decision or Live-side step, not agent code.
   **Trigger: next `integrity/UNLOCK` window on E:\Project-1** → port the
   same edits to canonical + blueprint, regen their manifests, run both
   matrices.
+  **Landed 2026-12-31:** canonical port pushed as
+  `b69d501fe800a4540c2024975fc57b82b5e7b287` on `origin/main` (provenance
+  `bce59a4` in commit body). MirOne matrix 150, blueprint 147, both
+  manifests sealed, UNLOCK removed. Residual drift now only
+  `.github/quality-baseline.json` (intentionally divergent — pending
+  declared-marker in `genericize.py`).
+- [x] **Sibling-session clearance (beacon + ask-tier)** — two agents on
+  two repos sharing the governance kernel collide silently (owner's
+  deliberate conflict test 2026-12-31: aegis session edited canonical
+  while MirOne sibling ran; reverted cleanly, handoff route used
+  instead). Spec: `<root>/.agent-session` beacon (session_context
+  writes, per-call `utime`, TTL 45 min) + `<root>/.agent-siblings`
+  untracked declaration; resolved write target under a busy sibling
+  root → `ask` (owner approve-click = clearance). Deny precedence
+  preserved; kit ships no machine paths. **Trigger: next
+  `integrity/UNLOCK` window** — lands canonical-first on E:\Project-1
+  (per "kit absorbs only what canonical proves"), this repo consumes
+  via forward-sync.
+  **Landed 2026-12-31 (UNLOCK window):** forward-synced canonical
+  `bc4996eac202e71cd1432d82bcd32708e2b477c8` (canonical tip
+  `4f1b10b4c7325ff9a26760a691a2c5c5e2dd8c2b` incl. doctrine §7 mirror)
+  → aegis `e1dcbf83c655e7ceaef5598c787bc2e8d140bae6`. Beacon +
+  ask-tier verbatim port (brand-free block), I-block I1–I6 fixtures
+  included — matrix 147 → 153, manifest regen 12/12, `genericize
+  --check` 0 drift (runtime `.agent-session` beacons now skipped as
+  volatile state). groundwork commit `8ca2090` (`.gitignore` +
+  `.agent-siblings` + doctrine §7 + `scripts/sync_check.py`).
 - [ ] **wallet-ledger P3 — top-up velocity caps** — per-day recharge
   count/amount caps via FC-matrix limits (anchor:
   `docs/changes/CHG-20261228-wallet-ledger-plan.md` P3 row).
@@ -846,7 +873,7 @@ here):
   (fail-closed, accepted): op-word + sealed-path prose in one command
   (`git commit -m "rm .devin/x"`) still denies. Cases F5–F8 + G1–G6
   pin both directions on both channels (142 MirOne / 139 aegis green).
-- [ ] **Reply-language default leaks upstream-owner preference into
+- [x] **Reply-language default leaks upstream-owner preference into
   un-parameterized installs (packaging gap, noted 2026-12-31)** — the
   kit ships the upstream owner's বাংলা লিপি reply contract as DEFAULT
   text in **three spots**, not the "two" the skill names:
@@ -865,6 +892,13 @@ here):
   preference there) — plus blueprint + aegis propagation in one pass.
   **Trigger: the next `integrity/UNLOCK` window** (rules-file edit
   rides the window) or the first post-demo packaging pass.
+  **Landed (verified 2026-12-31, sibling-clearance window batch
+  check):** `LANG_SUBS` in `scripts/genericize.py` carries the
+  transform rule; all three aegis spots already ship the mirror-owner
+  default (`aegis-short-command.mdc` §Reply language,
+  `owner-collab-doctrine.md` §3 bullet + §3 normative line,
+  `AGENTS.md` summary). Blueprint keeps বাংলা লিপি verbatim as the
+  canonical mirror — `genericize --check` 0 unexplained drift.
 - [ ] **Inert upstream-identity residuals (packaging, noted
   2026-12-31)** — `aegis-short-command.mdc` drift-check line names
   `mirone_governance_blueprint/` (self-limiting: *"a fresh clone
