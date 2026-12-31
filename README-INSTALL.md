@@ -27,6 +27,9 @@ ratchet is the only layer an agent cannot disarm.
 > would be fail-open per platform docs — which is why install writes them
 > into your repo instead.
 
+Per-runtime honesty matrix — which of these layers is actually enforced
+on Devin, Cursor, and hookless runtimes: `docs/guarantee-tiers.md`.
+
 ## File map
 
 | Path | Role |
@@ -55,6 +58,7 @@ ratchet is the only layer an agent cannot disarm.
 | `reference/tests-conftest.py` | Source of `check_*` CI gates to port into your `tests/conftest.py` |
 | `integrity/manifest.sha256` | Checksums of every gate file — **verified on every gated call** |
 | `docs/hook-surface-map.md` | Which agent tools hit which gate — and what is deliberately ungated |
+| `docs/guarantee-tiers.md` | Per-runtime guarantee matrix — which layers bite on Devin vs Cursor vs hookless, and which claims are advisory/fail-open |
 | `integrity/UNLOCK` (untracked) | Owner-created maintenance flag — skips integrity + write-floor |
 | `environment.example.yaml` | Devin DRS snapshot blueprint (reference) |
 

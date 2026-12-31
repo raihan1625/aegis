@@ -46,7 +46,9 @@ Layer 4  Process + CI      docs/changes/*-plan.md anchors · handoff template ·
 ```
 
 Layer 3 is the only layer that can `block` inside a session. Layer 4's CI
-ratchet is the only layer an agent cannot disarm.
+ratchet is the only layer an agent cannot disarm. Per-runtime honesty
+matrix — which layers bite on Devin, Cursor, and hookless runtimes:
+[`docs/guarantee-tiers.md`](docs/guarantee-tiers.md).
 
 ## What it does
 
