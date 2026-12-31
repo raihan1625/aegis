@@ -146,7 +146,23 @@ apply it, and **upgrade it** when new owner patterns emerge.
   next-session re-check; fatigue is the mechanism behind
   "owner ≠ infallible", not a separate gate.
 
-## §7 Changelog
+## §7 Cross-repo working pattern
+
+- **Zone map** — governance kernel (`.cursor/hooks/`, `.cursor/rules/`,
+  `integrity/`) is shared serialized: one session edits it at a time,
+  canonical-first. MirOne app code = sibling only (that repo's own
+  sessions own it). aegis `docs/`/marketing/install surface = aegis only.
+- **Cross-repo write = handoff packet, not direct edit.** The owning
+  repo's session applies the change; the other repo consumes via sync.
+  Exception: trivial register flips carrying the pushed SHA.
+- **"aegis kernel absorbs only what canonical proves"** — canonical-first
+  is the default direction. aegis-first is spike-only: same-window
+  backport to canonical or revert.
+- **Drift contract** — `genericize --check` reads 0 unexplained drift, or
+  every residual is a registered pending-sync row in
+  `docs/ops/agent-ops-risk-register.md` with a named trigger.
+
+## §8 Changelog
 
 - **v1** (2026-11-01): baseline — verify-first, example-driven, Bengali
   reasoning, merchant-benefit framing, senior-level expectations, honest
@@ -166,4 +182,7 @@ apply it, and **upgrade it** when new owner patterns emerge.
   scar: `ruff --fix` silently reordered `app/models/__init__.py` mid-suite
   (~2503 import errors) inside a deep session; the rule names the pattern,
   not the one-off (register R25).
+- **v1.5** (2026-12-31): §7 cross-repo working pattern — zone map,
+  handoff-packet writes, canonical-first absorption, drift contract
+  (sibling-clearance sync prep).
 

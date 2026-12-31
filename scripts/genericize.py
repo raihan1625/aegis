@@ -210,6 +210,9 @@ EDITORIAL_FILES: tuple[str, ...] = (
     "docs/owner-collab-doctrine.md",
     # P7a editorial: upstream privileged-flag name -> generic placeholder.
     "docs/system-feature-control-workflow.md",
+    # Blueprint copy is a verbatim mirror of MirOne's app baseline; aegis
+    # ships a small generic starter instead — declared divergence.
+    ".github/quality-baseline.json",
 )
 
 # Source rel -> target rel for files relocated verbatim (plus the declared
@@ -348,9 +351,20 @@ def transform(text: str) -> str:
     return BARE_MIRONE_RE.sub(_bare_sub, text)
 
 
+# Runtime basenames the diff must never see — volatile state, not shipped
+# content: .agent-session beacons are (re)stamped by hook runs (fresh
+# pid/timestamp every session), so any two copies always differ.
+RUNTIME_BASENAMES = frozenset({".agent-session"})
+
+
 def _iter_files(root: Path):
     for p in sorted(root.rglob("*")):
-        if p.is_file() and ".git" not in p.parts and "__pycache__" not in p.parts:
+        if (
+            p.is_file()
+            and ".git" not in p.parts
+            and "__pycache__" not in p.parts
+            and p.name not in RUNTIME_BASENAMES
+        ):
             yield p
 
 

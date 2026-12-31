@@ -3,6 +3,10 @@ integrity/UNLOCK
 integrity/gate-events.jsonl
 integrity/restricted-ops.log
 
+# Agent-session beacon + machine-local sibling declaration
+.agent-session
+.agent-siblings
+
 # Python
 __pycache__/
 *.pyc
