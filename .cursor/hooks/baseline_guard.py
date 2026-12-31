@@ -76,6 +76,7 @@ def _write_path_and_new_text(payload: dict) -> tuple[str | None, str | None]:
 def decide_pre_tool_use(payload: dict) -> dict:
     path, new_text = _write_path_and_new_text(payload)
     root = project_root_from_payload(payload)
+    roots = payload.get("workspace_roots")
 
     # Governance self-protection floor (write/edit/notebook_edit/apply_patch):
     # no agent writes to .devin/, .cursor/hooks/, integrity/, or the baseline
@@ -88,8 +89,8 @@ def decide_pre_tool_use(payload: dict) -> dict:
     )
     targets = patch_targets(patch_text)
     if (
-        governance_path_blocked(path, root)
-        or any(governance_path_blocked(t, root) for t in targets)
+        governance_path_blocked(path, root, roots)
+        or any(governance_path_blocked(t, root, roots) for t in targets)
         or any(
             is_quality_baseline_path(t) or is_governance_path(t, root)
             for t in PATCH_DELETE_RE.findall(patch_text)
@@ -103,8 +104,8 @@ def decide_pre_tool_use(payload: dict) -> dict:
             "regenerate integrity/manifest.sha256, remove UNLOCK.",
         )
     if (
-        restricted_path_blocked(path, root)
-        or any(restricted_path_blocked(t, root) for t in targets)
+        restricted_path_blocked(path, root, roots)
+        or any(restricted_path_blocked(t, root, roots) for t in targets)
     ):
         return ask_strict(
             "RESTRICTED governance surface (.cursor/rules/, AGENTS.md, "

@@ -707,6 +707,15 @@ owner decision or Live-side step, not agent code.
   mid-flight swap. **Trigger: next authorized auto-chain spawn** (piggyback
   on a real hop — no dedicated spawn needed). Result decides how much of
   the R24 residual the drift injection actually covers.
+- [ ] **Forward-sync: per-root UNLOCK scoping** — landed aegis-first
+  (2026-12-31, aegis UNLOCK window; MirOne sibling session was active so
+  canonical was not touched). `root_covering` + per-target UNLOCK in
+  `common.py`, `roots` threading in `before_shell.py`/`baseline_guard.py`,
+  H-block cases + `testdata/multiroot_{a,b}` fixtures in `run_matrix.py`.
+  `genericize --check` shows 3 unexplained drift until synced.
+  **Trigger: next `integrity/UNLOCK` window on E:\Project-1** → port the
+  same edits to canonical + blueprint, regen their manifests, run both
+  matrices.
 - [ ] **wallet-ledger P3 — top-up velocity caps** — per-day recharge
   count/amount caps via FC-matrix limits (anchor:
   `docs/changes/CHG-20261228-wallet-ledger-plan.md` P3 row).

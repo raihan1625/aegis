@@ -542,23 +542,26 @@ def ratchet_sites_growth_reason(old_text: str, new_text: str) -> str | None:
     return None
 
 
-def ratchet_write_blocked(command: str, root: Path | None, cwd: Path | None = None) -> bool:
+def ratchet_write_blocked(command: str, root: Path | None, cwd: Path | None = None, roots: list | None = None) -> bool:
     """Shell write-op → tenant-scope ratchet baseline → deny. File tools
     are direction-gated (baseline_guard shrink-only); shell has no
     direction check, so any write verb or resolved target lands a deny —
     same reason quality-baseline sits on the TOP SECRET surface."""
-    if unlock_active(root):
-        return False
     text = command or ""
     if (
         GOV_WRITE_OP_RE.search(_NOOP_REDIRECT_RE.sub(" ", text))
         and RATCHET_FILE_RE.search(text)
+        and not unlock_active(root)
     ):
         return True
     base = cwd or root
     for _op, target in _write_targets(text):
         resolved = _resolve_write_target(target, base)
-        if resolved is not None and is_ratchet_baseline_path(str(resolved)):
+        if resolved is None:
+            continue
+        if unlock_active(root_covering(str(resolved), roots) or root):
+            continue
+        if is_ratchet_baseline_path(str(resolved)):
             return True
     return False
 
@@ -600,6 +603,24 @@ def unlock_active(root: Path | None) -> bool:
         return (Path(root) / GOV_UNLOCK_REL).is_file()
     except OSError:
         return False
+
+
+def root_covering(file_path: str | None, roots: list | None) -> Path | None:
+    """The workspace root containing file_path, else None.
+
+    Callers fall back to the session root — that preserves the documented
+    single-root / machine-global UNLOCK semantics for out-of-root targets
+    (sibling repos outside workspace_roots still ride the session window).
+    Multi-root workspaces get per-repo windows: a target under root B is
+    governed by B's integrity/UNLOCK, not the session's (2026-12-31)."""
+    norm = normalize_path(file_path)
+    if not norm:
+        return None
+    for r in roots or []:
+        rn = normalize_path(str(r)).rstrip("/")
+        if rn and (norm == rn or norm.startswith(rn + "/")):
+            return Path(str(r))
+    return None
 
 
 # User-global agent config dirs (Devin plan files/extensions, Cursor
@@ -847,7 +868,7 @@ def _under_root(p: Path, root: Path | None) -> bool:
         return False
 
 
-def governance_write_blocked(command: str, root: Path | None, cwd: Path | None = None) -> bool:
+def governance_write_blocked(command: str, root: Path | None, cwd: Path | None = None, roots: list | None = None) -> bool:
     """Shell write-op → TOP SECRET surface → deny. Two layers:
     (1) literal token match (covers inline-code strings), (2) resolved-path
     match — relative write targets resolved against the effective cwd
@@ -855,20 +876,24 @@ def governance_write_blocked(command: str, root: Path | None, cwd: Path | None =
     way the literal form does. Bare-name UNLOCK/manifest.sha256 create/modify
     under the project root is denied even when the target isn't itself a
     governance path (closes the stdin_scan/interactive-shell hole); deleting
-    UNLOCK stays allowed — the agent must be able to close windows."""
-    if unlock_active(root):
-        return False
+    UNLOCK stays allowed — the agent must be able to close windows.
+    UNLOCK is per-root: a resolved target under another workspace root
+    needs that root's window; out-of-root targets fall back to the session
+    root (documented machine-global residual, 2026-12-31)."""
     text = command or ""
     scan = _HOME_TOKEN_RE.sub(" ", text)
     if (
         GOV_WRITE_OP_RE.search(_NOOP_REDIRECT_RE.sub(" ", scan))
         and GOV_PATH_RE.search(scan)
+        and not unlock_active(root)
     ):
         return True
     base = cwd or root
     for op, target in _write_targets(text):
         resolved = _resolve_write_target(target, base)
         if resolved is None:
+            continue
+        if unlock_active(root_covering(str(resolved), roots) or root):
             continue
         if is_governance_path(str(resolved), root):
             if op == "delete" and resolved.name.lower() == "unlock":
@@ -883,33 +908,36 @@ def governance_write_blocked(command: str, root: Path | None, cwd: Path | None =
     return False
 
 
-def governance_write_restricted(command: str, root: Path | None, cwd: Path | None = None) -> bool:
+def governance_write_restricted(command: str, root: Path | None, cwd: Path | None = None, roots: list | None = None) -> bool:
     """Shell write-op → RESTRICTED surface (`.cursor/rules/`, pointer files)
     → owner approve-click. Same resolved-path logic as the TOP SECRET floor."""
-    if unlock_active(root):
-        return False
     text = command or ""
     scan = _HOME_TOKEN_RE.sub(" ", text)
     if (
         GOV_WRITE_OP_RE.search(_NOOP_REDIRECT_RE.sub(" ", scan))
         and RESTRICTED_PATH_RE.search(scan)
+        and not unlock_active(root)
     ):
         return True
     base = cwd or root
     for _op, target in _write_targets(text):
         resolved = _resolve_write_target(target, base)
-        if resolved is not None and is_restricted_path(str(resolved), root):
+        if resolved is None:
+            continue
+        if unlock_active(root_covering(str(resolved), roots) or root):
+            continue
+        if is_restricted_path(str(resolved), root):
             return True
     return False
 
 
-def governance_path_blocked(file_path: str | None, root: Path | None) -> bool:
-    if unlock_active(root):
+def governance_path_blocked(file_path: str | None, root: Path | None, roots: list | None = None) -> bool:
+    if unlock_active(root_covering(file_path, roots) or root):
         return False
     return is_governance_path(file_path, root)
 
 
-def restricted_path_blocked(file_path: str | None, root: Path | None) -> bool:
-    if unlock_active(root):
+def restricted_path_blocked(file_path: str | None, root: Path | None, roots: list | None = None) -> bool:
+    if unlock_active(root_covering(file_path, roots) or root):
         return False
     return is_restricted_path(file_path, root)

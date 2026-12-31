@@ -50,8 +50,9 @@ def decide(payload: dict) -> dict:
         )
 
     root = project_root_from_payload(payload)
+    roots = payload.get("workspace_roots")
     eff_cwd = Path(cwd) if cwd else root
-    if governance_write_blocked(command, root, eff_cwd):
+    if governance_write_blocked(command, root, eff_cwd, roots):
         return deny(
             "Denied: shell write/delete/redirect targeting the TOP SECRET "
             "governance surface (.devin/, .cursor/hooks/, integrity/, "
@@ -62,7 +63,7 @@ def decide(payload: dict) -> dict:
             "integrity/manifest.sha256, remove UNLOCK.",
         )
 
-    if ratchet_write_blocked(command, root, eff_cwd):
+    if ratchet_write_blocked(command, root, eff_cwd, roots):
         return deny(
             "Denied: shell writes to tests/baseline-tenant-scope.json — "
             "the tenant-scope ratchet is direction-gated (shrink only) "
@@ -71,7 +72,7 @@ def decide(payload: dict) -> dict:
             "growing the baseline whitelists real scope misses.",
         )
 
-    if governance_write_restricted(command, root, eff_cwd):
+    if governance_write_restricted(command, root, eff_cwd, roots):
         return ask_strict(
             "RESTRICTED governance surface (.cursor/rules/, AGENTS.md, "
             ".agent.md, .cursorrules) — owner approve-click required.",

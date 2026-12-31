@@ -1048,6 +1048,91 @@ def main() -> int:
         if got != expected:
             failures.append(f"{case_id}: expected={expected} got={got} result={res}")
 
+    # Multi-root UNLOCK scoping (2026-12-31): each entry in workspace_roots
+    # carries its own integrity/UNLOCK — a window open in root A must not
+    # unseal root B. Targets outside every root fall back to the session
+    # root (roots[0], else cwd) — the documented machine-global residual.
+    # Fixture: testdata/multiroot_a/integrity/UNLOCK exists; multiroot_b
+    # has none. .matrix-void doubles as the out-of-root target.
+    _RA = str(REPO / ".cursor" / "hooks" / "testdata" / "multiroot_a")
+    _RB = str(REPO / ".cursor" / "hooks" / "testdata" / "multiroot_b")
+    for case_id, roots, path, expected in [
+        (
+            "H1_deny_rootb_no_unlock",
+            [_RA, _RB],
+            str(Path(_RB) / ".cursor" / "hooks" / "x.py"),
+            "deny",
+        ),
+        (
+            "H2_allow_roota_unlock",
+            [_RA, _RB],
+            str(Path(_RA) / ".cursor" / "hooks" / "x.py"),
+            "allow",
+        ),
+        (
+            "H3_allow_outofroot_session_a",
+            [_RA, _RB],
+            str(Path(_VOID) / ".cursor" / "hooks" / "x.py"),
+            "allow",
+        ),
+        (
+            "H4_deny_outofroot_session_b",
+            [_RB, _RA],
+            str(Path(_VOID) / ".cursor" / "hooks" / "x.py"),
+            "deny",
+        ),
+        (
+            "H5_deny_single_locked_root",
+            [_RB],
+            str(Path(_RB) / ".cursor" / "hooks" / "x.py"),
+            "deny",
+        ),
+    ]:
+        res = decide_devin(
+            "baseline_pre",
+            {
+                "hook_event_name": "PreToolUse",
+                "tool_name": "write",
+                "tool_input": {"file_path": path, "content": "{}"},
+                "cwd": _VOID,
+                "workspace_roots": roots,
+            },
+        )
+        got = _perm(res)
+        rows.append((case_id, expected, got))
+        if got != expected:
+            failures.append(f"{case_id}: expected={expected} got={got} result={res}")
+
+    # Shell-channel mirror — resolved targets under a covered root need
+    # that root's window; the session root only covers out-of-root targets.
+    for case_id, roots, command, expected in [
+        (
+            "H6_deny_shell_rootb",
+            [_RA, _RB],
+            'echo x > "' + str(Path(_RB) / ".cursor" / "hooks" / "x.py") + '"',
+            "deny",
+        ),
+        (
+            "H7_allow_shell_roota",
+            [_RA, _RB],
+            'echo x > "' + str(Path(_RA) / ".cursor" / "hooks" / "x.py") + '"',
+            "allow",
+        ),
+        (
+            "H8_allow_shell_outofroot_session",
+            [_RA, _RB],
+            'echo x > "' + str(Path(_VOID) / ".cursor" / "hooks" / "x.py") + '"',
+            "allow",
+        ),
+    ]:
+        res = decide_shell(
+            {"command": command, "cwd": _VOID, "workspace_roots": roots}
+        )
+        got = _perm(res)
+        rows.append((case_id, expected, got))
+        if got != expected:
+            failures.append(f"{case_id}: expected={expected} got={got} result={res}")
+
     # Process-level hard-block checks — empty or malformed stdin MUST exit
     # non-zero with a deny/block/continue:false verdict (fail-closed patch).
     import subprocess
