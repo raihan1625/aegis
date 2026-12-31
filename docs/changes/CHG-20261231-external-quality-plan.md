@@ -43,8 +43,8 @@ local `git config core.hooksPath` (untracked).
 
 | Phase | Scope (paths) | Verify (one command) | Status |
 |-------|---------------|----------------------|--------|
-| P1 | `scripts/pre_push_gate.py`, `integrity/manifest.sha256`, register row, local `core.hooksPath` | `python scripts/pre_push_gate.py` (kit ladder) + `python .cursor/hooks/run_matrix.py` | in progress |
-| P2 | `docs/guarantee-tiers.md` (new), `README-INSTALL.md`, `README.md` links | doc review + link check | pending |
+| P1 | `scripts/pre_push_gate.py`, `integrity/manifest.sha256`, register row, local `core.hooksPath` | `python scripts/pre_push_gate.py` (kit ladder) + `python .cursor/hooks/run_matrix.py` | done |
+| P2 | `docs/guarantee-tiers.md` (new), `README-INSTALL.md`, `README.md` links | doc review + link check | done |
 | P3 | `E:\aegis-demo` install + probes, `docs/board/` evidence doc | demo `run_matrix` green + gate-events rows captured | pending |
 
 ## Plan progress (update every phase end)
@@ -52,6 +52,7 @@ local `git config core.hooksPath` (untracked).
 | Phase | Commit SHA | Pushed to origin/master? | Verify run | Decisions (why) | Open risks |
 |-------|------------|------------------------|------------|-----------------|------------|
 | P1 | c821889 | no (final-only) | `pre_push_gate.py` self-run `[kit] 5/5 PASS`; matrix 156/156; manifest 12 seals; sync_check OK except sealed-clean (pre-commit) + genericize (expected-drift arg is gate-internal) | `_MissingConftest` placeholder over ImportError fallback — fail-closed, keeps consumer table buildable; declared-drift ratchet file `scripts/genericize.expected-drift`=3 (3 aegis-first drifts pending E:\Project-1 UNLOCK backport, register :991) | `git config core.hooksPath` is agent-denied by design — owner runs `git config core.hooksPath scripts/git-hooks` to finish arming this clone |
+| P2 | acd2c67 | no (final-only) | doc review + link check — every path/matcher/count in `docs/guarantee-tiers.md` re-verified against `.devin/hooks.v1.json`, `.devin/config.json`, `.cursor/hooks.json`, manifest (12 seals), register rows; cross-links landed in `README-INSTALL.md` (§Architecture + file map) and `README.md` | matrix phrased "which layer is real", not "which exists" — L2 marked belt-not-wall (runtime-honored); every row carries an artifact or a register residual ref (board guard) | `TOOL COVERAGE DRIFT` trigger fired this session — `exit_plan_mode`, `write_plan` seen-but-undeclared; fix needs sealed `_DECLARED_UNGATED_TOOLS` edit → rides next UNLOCK window (register matcher-staleness row) |
 
 ## Not run yet (cumulative)
 
@@ -59,7 +60,11 @@ local `git config core.hooksPath` (untracked).
   completes the arm). Until run, the gate self-run above is the evidence.
 - `genericize --check` = 3 declared drift — backport rides the next
   `E:\Project-1` UNLOCK window (register :991), then ratchet file → 0.
-- P2/P3 untouched.
+- `TOOL COVERAGE DRIFT` live: `exit_plan_mode`, `write_plan` in
+  `seen-tools.txt` but undeclared — declaring needs sealed
+  `_DECLARED_UNGATED_TOOLS` (devin_adapter.py) + hook-surface-map table
+  row → next aegis UNLOCK window (register :976 trigger fired).
+- P3 untouched.
 
 ## Acceptance (plan complete)
 

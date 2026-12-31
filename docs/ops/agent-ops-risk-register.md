@@ -988,6 +988,10 @@ here):
   **Trigger: a `TOOL COVERAGE DRIFT` line in session context** — add a
   matcher or declare the tool in `docs/hook-surface-map.md` +
   `_DECLARED_UNGATED_TOOLS`.
+  **First live firing 2026-12-31** (CHG-20261231-external-quality P2
+  session): `exit_plan_mode`, `write_plan` seen-but-undeclared on this
+  clone — declaration needs the sealed `_DECLARED_UNGATED_TOOLS` edit,
+  so it rides the next aegis UNLOCK window.
 - [ ] **Backport: coverage-drift detector + kit-mode gate to canonical
   blueprint (aegis-first landings, noted 2026-12-31)** — the seen-tools
   recorder + `TOOL COVERAGE DRIFT` session line landed aegis-first
