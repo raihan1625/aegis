@@ -49,14 +49,14 @@ fails `validate.py --fetch` and review.
 
 ## Current state (update on every touch)
 
-- Pin: `cedfdfb` (`v0.2.4`) — wrapper tip `88f47a7` on
+- Pin: `c079a0c` (`v0.2.5`) — wrapper tip `289e61e` on
   `raihan1625/devin-marketplace` `add-aegis-plugin` (2026-12-31)
 - Listing description: compliant one-liner, mirrors vendor manifest
 - `statusCheckRollup`: empty — first-time-contributor approval pending
-- PR #423 comments (latest, 2026-12-31): v0.2.4 pin bump + evidence
-  trail (threat-model, integrity CI green runs, probe verdict,
-  coverage detector); earlier: demo video, dev.to post + YouTube,
-  hook-surface-map pointer
+- PR #423 comments (latest, 2026-12-31): v0.2.5 pin bump — kit-mode
+  pre-push ladder + install doc coverage (F-1/F-2/F-3 from the demo
+  install evidence); earlier: v0.2.4 bump + evidence trail, demo video,
+  dev.to post + YouTube, hook-surface-map pointer
 - Release: `v0.2.3` tag → `4899a65685c096546e1db5bf99c59084f42617dc`,
   release notes carry inline demo + YouTube
   (`https://youtu.be/kn3FnLaCoDo`)
